@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Till the Letter Became You</title>
+<title>I LOVE UDITA</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -28,7 +28,7 @@
     font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.45);
     pointer-events: none;
     z-index: 10;
   }
@@ -48,6 +48,216 @@
     transition: opacity 0.4s ease;
   }
 
+  /* ================= LEFT GLASSMORPHISM YOUTUBE PLAYER ================= */
+  .side-left {
+    position: fixed;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 280px;
+    max-width: 25vw;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .glass-card {
+    background: rgba(16, 13, 20, 0.65);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 120, 155, 0.22);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Embedded YouTube player (kept >= 200x200 per YouTube rules) */
+  .yt-frame-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 140px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .yt-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .track-meta {
+    margin-top: 10px;
+  }
+  .track-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-artist {
+    margin-top: 2px;
+    font-size: 11px;
+    color: rgba(255, 200, 215, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .progress-wrap {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff6e91, #ffb3c6);
+    border-radius: 999px;
+  }
+
+  .controls {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .ctrl-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+  .ctrl-btn:hover { color: #fff; transform: scale(1.1); }
+  .ctrl-btn.play-main {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 110, 145, 0.9);
+    color: #fff;
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 16px rgba(255, 110, 145, 0.45);
+  }
+
+  /* Search / Paste Link bar below the player */
+  .search-card { padding: 10px 12px; }
+  .search-row { display: flex; gap: 6px; }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 7px 10px;
+    color: #fff;
+    font-size: 11px;
+    outline: none;
+    user-select: text;
+  }
+  .search-input::placeholder { color: rgba(255, 255, 255, 0.42); }
+  .search-btn {
+    background: rgba(255, 110, 145, 0.88);
+    border: none;
+    border-radius: 10px;
+    padding: 0 11px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .search-results {
+    margin-top: 8px;
+    max-height: 135px;
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .search-results.open { display: flex; }
+  .pl-item {
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.78);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .pl-item:hover { background: rgba(255, 110, 145, 0.22); color: #fff; }
+
+  /* ================= RIGHT SYNCED LYRICS PANEL ================= */
+  .side-right {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 270px;
+    max-width: 24vw;
+    height: 62vh;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .lyrics-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 185, 205, 0.65);
+    margin-bottom: 10px;
+    text-align: right;
+  }
+  .lyrics-viewport {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  }
+  .lyrics-track {
+    position: absolute;
+    width: 100%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    text-align: right;
+  }
+  .lyric-line {
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 6px 0;
+    color: rgba(255, 255, 255, 0.28);
+    transition: color 0.35s ease, transform 0.35s ease, text-shadow 0.35s ease;
+  }
+  .lyric-line.active {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    text-shadow: 0 0 18px rgba(255, 110, 145, 0.72);
+    transform: translateX(-4px);
+  }
+
+  /* Hover & Zoom Overlays */
   #hoverBox {
     position: fixed;
     top: 0; left: 0;
@@ -67,20 +277,8 @@
     white-space: nowrap;
   }
   #hoverBox.visible { opacity: 1; }
-  #hoverBox .hb-label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #fff;
-  }
-  #hoverBox .hb-hint {
-    margin-top: 2px;
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: rgba(255, 175, 198, 0.85);
-  }
+  #hoverBox .hb-label { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
+  #hoverBox .hb-hint { margin-top: 2px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 175, 198, 0.85); }
 
   #quoteOverlay {
     position: fixed;
@@ -120,12 +318,18 @@
     transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
   }
   #quoteOverlay.visible #quoteSub { transform: translateY(0); }
-  #zoomHint {
-    margin-top: 22px;
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.52);
+  #zoomHint { margin-top: 22px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.52); }
+
+  body.zoomed .side-left,
+  body.zoomed .side-right {
+    opacity: 0.15;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .side-left, .side-right { transition: opacity 0.45s ease; }
+
+  @media (max-width: 900px) {
+    .side-left, .side-right { display: none; }
   }
 </style>
 </head>
@@ -135,6 +339,51 @@
 
 <div class="meta-top">52 Languages · Made for You</div>
 <div class="status-pill" id="statusPill">Loading portrait…</div>
+
+<!-- LEFT PANEL: YOUTUBE PLAYER + SEARCH -->
+<div class="side-left">
+  <div class="glass-card">
+    <div class="yt-frame-wrap">
+      <div id="ytPlayer"></div>
+    </div>
+
+    <div class="track-meta">
+      <div class="track-title" id="trackTitle">Your YouTube Playlist</div>
+      <div class="track-artist" id="trackArtist">Press play to begin</div>
+    </div>
+
+    <div class="progress-wrap">
+      <span id="curTime">0:00</span>
+      <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="durTime">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="prevBtn" title="Previous">⏮</button>
+      <button class="ctrl-btn play-main" id="playBtn" title="Play / Pause">▶</button>
+      <button class="ctrl-btn" id="nextBtn" title="Next">⏭</button>
+    </div>
+  </div>
+
+  <!-- SEARCH SONG OR PASTE YOUTUBE LINK -->
+  <div class="glass-card search-card">
+    <div class="search-row">
+      <input class="search-input" id="searchInput" type="text" placeholder="Search song or paste YT link…" />
+      <button class="search-btn" id="searchBtn">Play</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL: SYNCED LYRICS -->
+<div class="side-right">
+  <div class="lyrics-label">Lyrics</div>
+  <div class="lyrics-viewport" id="lyricsViewport">
+    <div class="lyrics-track" id="lyricsTrack">
+      <div class="lyric-line active">Press play to begin the music…</div>
+    </div>
+  </div>
+</div>
 
 <div id="hoverBox">
   <div class="hb-label" id="hbLabel"></div>
@@ -147,15 +396,24 @@
   <div id="zoomHint">Click anywhere to zoom out</div>
 </div>
 
+<script src="https://www.youtube.com/iframe_api"></script>
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm/../vision_bundle.mjs";
 
 // ============================================================
-// 1. CONFIGURATION
+// 1. CONFIGURATION — PLUG IN YOUR YOUTUBE PLAYLIST ID
 // ============================================================
 const PHOTO_SRC = './her.jpg';
-const SPOTLIGHT_RADIUS = 135;    // Base size of the fluid reveal
-const TRAIL_MAX = 14;            // Number of trailing ink drops that fade out smoothly
+
+// Paste the playlist ID from your YouTube playlist URL (?list=PLxxxxxxx)
+const YOUTUBE_PLAYLIST_ID = 'PLFFlbcTMpDjA'; // replace with yours!
+
+// Optional: paste a free YouTube Data API v3 key to enable keyword search.
+// Even if left empty, pasting ANY YouTube video or playlist URL plays instantly!
+const YOUTUBE_API_KEY = '';
+
+const SPOTLIGHT_RADIUS = 135;
+const TRAIL_MAX = 14;
 const FONT_SIZE = 7.5;
 const LINE_HEIGHT = 7.8;
 const TEXT_SPEED = 14;
@@ -214,7 +472,201 @@ const PHRASES = [
 ];
 
 // ============================================================
-// 2. CANVAS LAYERS
+// 2. YOUTUBE IFRAME PLAYER + SYNCED LYRICS (LRCLIB)
+// ============================================================
+const trackTitle = document.getElementById('trackTitle');
+const trackArtist = document.getElementById('trackArtist');
+const playBtn = document.getElementById('playBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const progressBar = document.getElementById('progressBar');
+const progressFill = document.getElementById('progressFill');
+const curTimeEl = document.getElementById('curTime');
+const durTimeEl = document.getElementById('durTime');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchResults = document.getElementById('searchResults');
+const lyricsTrack = document.getElementById('lyricsTrack');
+const lyricsViewport = document.getElementById('lyricsViewport');
+
+let ytPlayer = null;
+let syncedLyrics = [];
+let lastVideoId = '';
+
+function fmtTime(sec) {
+  if (!Number.isFinite(sec)) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function parseLRC(lrcText) {
+  const lines = [];
+  for (const raw of lrcText.split('\n')) {
+    const match = raw.match(/^\[(\d{2}):(\d{2}\.?\d*)\](.*)/);
+    if (match) {
+      const time = parseInt(match[1], 10) * 60 + parseFloat(match[2]);
+      const text = match[3].trim();
+      if (text) lines.push({ time, text });
+    }
+  }
+  return lines;
+}
+
+async function loadLyricsForTitle(rawTitle, rawAuthor) {
+  const cleanTitle = (rawTitle || '')
+    .replace(/\(official.*?\)|\[official.*?\]|\(lyrics.*?\)|\[lyrics.*?\]|\|.*$/gi, '')
+    .replace(/ft\..*$/gi, '')
+    .trim();
+  const cleanArtist = (rawAuthor || '').replace(/- Topic|VEVO/gi, '').trim();
+
+  syncedLyrics = [];
+  lyricsTrack.style.transform = 'translateY(0)';
+  lyricsTrack.innerHTML = `<div class="lyric-line active">Finding lyrics…</div>`;
+  try {
+    const q = encodeURIComponent(cleanTitle + (cleanArtist ? ' ' + cleanArtist : ''));
+    const res = await fetch(`https://lrclib.net/api/search?q=${q}`);
+    const list = await res.json();
+    const match = list.find(i => i.syncedLyrics) || list[0];
+    if (match?.syncedLyrics) {
+      syncedLyrics = parseLRC(match.syncedLyrics);
+      lyricsTrack.innerHTML = syncedLyrics.map(l => `<div class="lyric-line">${l.text}</div>`).join('');
+    } else if (match?.plainLyrics) {
+      const lines = match.plainLyrics.split('\n').filter(Boolean);
+      syncedLyrics = lines.map((text, i) => ({ time: i * 4, text }));
+      lyricsTrack.innerHTML = lines.map(t => `<div class="lyric-line">${t}</div>`).join('');
+    } else {
+      throw new Error('none');
+    }
+  } catch {
+    lyricsTrack.innerHTML = `<div class="lyric-line active">Enjoy the music ♥</div>`;
+  }
+}
+
+window.onYouTubeIframeAPIReady = () => {
+  ytPlayer = new YT.Player('ytPlayer', {
+    height: '180',
+    width: '320',
+    playerVars: {
+      listType: 'playlist',
+      list: YOUTUBE_PLAYLIST_ID,
+      playsinline: 1,
+      rel: 0,
+      modestbranding: 1
+    },
+    events: {
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.PLAYING) {
+          playBtn.textContent = '⏸';
+          const data = ytPlayer.getVideoData();
+          if (data.video_id && data.video_id !== lastVideoId) {
+            lastVideoId = data.video_id;
+            trackTitle.textContent = data.title || 'Playing…';
+            trackArtist.textContent = data.author || '';
+            loadLyricsForTitle(data.title, data.author);
+          }
+        } else {
+          playBtn.textContent = '▶';
+        }
+      }
+    }
+  });
+};
+
+setInterval(() => {
+  if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+  const cur = ytPlayer.getCurrentTime() || 0;
+  const dur = ytPlayer.getDuration() || 0;
+  if (dur > 0) {
+    progressFill.style.width = `${(cur / dur) * 100}%`;
+    curTimeEl.textContent = fmtTime(cur);
+    durTimeEl.textContent = fmtTime(dur);
+  }
+  if (syncedLyrics.length > 0) {
+    let activeIdx = 0;
+    for (let i = 0; i < syncedLyrics.length; i++) {
+      if (cur >= syncedLyrics[i].time) activeIdx = i;
+      else break;
+    }
+    const els = lyricsTrack.querySelectorAll('.lyric-line');
+    els.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+    const activeEl = els[activeIdx];
+    if (activeEl) {
+      const vpH = lyricsViewport.clientHeight;
+      lyricsTrack.style.transform = `translateY(${-(activeEl.offsetTop - vpH / 2 + activeEl.clientHeight / 2)}px)`;
+    }
+  }
+}, 250);
+
+playBtn.addEventListener('click', () => {
+  if (!ytPlayer) return;
+  if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+  else ytPlayer.playVideo();
+});
+prevBtn.addEventListener('click', () => ytPlayer?.previousVideo());
+nextBtn.addEventListener('click', () => ytPlayer?.nextVideo());
+progressBar.addEventListener('click', e => {
+  if (!ytPlayer || !ytPlayer.getDuration()) return;
+  const rect = progressBar.getBoundingClientRect();
+  ytPlayer.seekTo(((e.clientX - rect.left) / rect.width) * ytPlayer.getDuration(), true);
+});
+
+// Search by keyword (if API key provided) OR instant paste of any YouTube video/playlist link
+async function runSearch() {
+  const input = searchInput.value.trim();
+  if (!input || !ytPlayer) return;
+
+  // 1. Check for YouTube playlist link
+  const listMatch = input.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+  if (listMatch) {
+    ytPlayer.loadPlaylist({ list: listMatch[1], listType: 'playlist' });
+    searchResults.classList.remove('open');
+    searchInput.value = '';
+    return;
+  }
+
+  // 2. Check for direct YouTube video link or 11-char ID
+  const vidMatch = input.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/) || (/^[a-zA-Z0-9_-]{11}$/.test(input) ? [null, input] : null);
+  if (vidMatch) {
+    ytPlayer.loadVideoById(vidMatch[1]);
+    searchResults.classList.remove('open');
+    searchInput.value = '';
+    return;
+  }
+
+  // 3. Keyword search via YouTube Data API v3 (100 free calls/day)
+  if (!YOUTUBE_API_KEY) {
+    searchResults.innerHTML = `<div class="pl-item">Add YOUTUBE_API_KEY for search, or paste any YouTube link!</div>`;
+    searchResults.classList.add('open');
+    return;
+  }
+
+  searchResults.innerHTML = `<div class="pl-item">Searching YouTube…</div>`;
+  searchResults.classList.add('open');
+  try {
+    const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=${encodeURIComponent(input)}&key=${YOUTUBE_API_KEY}`);
+    const data = await res.json();
+    searchResults.innerHTML = '';
+    (data.items || []).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'pl-item';
+      div.textContent = item.snippet.title;
+      div.onclick = () => {
+        ytPlayer.loadVideoById(item.id.videoId);
+        searchResults.classList.remove('open');
+        searchInput.value = '';
+      };
+      searchResults.appendChild(div);
+    });
+  } catch {
+    searchResults.innerHTML = `<div class="pl-item">Search error — try pasting a YouTube link</div>`;
+  }
+}
+searchBtn.addEventListener('click', runSearch);
+searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
+
+// ============================================================
+// 3. CANVAS LAYERS & PORTRAIT ENGINE
 // ============================================================
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d');
@@ -224,7 +676,7 @@ const colorPhoto = document.createElement('canvas');
 const frameBW = document.createElement('canvas');
 const frameColor = document.createElement('canvas');
 const textRowsCanvas = document.createElement('canvas');
-const revealMask = document.createElement('canvas'); // Dynamic feathered organic blob mask
+const revealMask = document.createElement('canvas');
 
 let stripText = '';
 let stripWidth = 0;
@@ -245,7 +697,7 @@ let detectedLandmarks = null;
 let faceBounds = null;
 
 let mouse = { x: -9999, y: -9999, active: false };
-let trail = []; // History of cursor positions for fluid watercolor trail
+let trail = [];
 let currentHoverFeature = null;
 
 let cam = { x: 0.5, y: 0.5, zoom: 1 };
@@ -253,9 +705,6 @@ let targetCam = { x: 0.5, y: 0.5, zoom: 1 };
 let isZoomed = false;
 let lastFrameTime = performance.now();
 
-// ============================================================
-// 3. BUILD BASE PHOTO LAYERS & TILEABLE TEXT STRIP
-// ============================================================
 function buildPortraitLayers() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -264,22 +713,18 @@ function buildPortraitLayers() {
 
   if (!img.complete || img.naturalWidth === 0) return;
 
-  const scale = Math.min(vw / img.naturalWidth, vh / img.naturalHeight) * 0.94;
+  const maxW = vw > 900 ? vw * 0.44 : vw * 0.94;
+  const scale = Math.min(maxW / img.naturalWidth, (vh * 0.92) / img.naturalHeight);
   const w = Math.floor(img.naturalWidth * scale);
   const h = Math.floor(img.naturalHeight * scale);
-  imgRect = {
-    x: Math.floor((vw - w) / 2),
-    y: Math.floor((vh - h) / 2),
-    w, h
-  };
+  imgRect = { x: Math.floor((vw - w) / 2), y: Math.floor((vh - h) / 2), w, h };
 
   [bwPhoto, colorPhoto, frameBW, frameColor, textRowsCanvas, revealMask].forEach(c => {
     c.width = w;
     c.height = h;
   });
 
-  const cCtx = colorPhoto.getContext('2d');
-  cCtx.drawImage(img, 0, 0, w, h);
+  colorPhoto.getContext('2d').drawImage(img, 0, 0, w, h);
 
   const bCtx = bwPhoto.getContext('2d');
   bCtx.drawImage(img, 0, 0, w, h);
@@ -295,8 +740,7 @@ function buildPortraitLayers() {
 }
 
 function updateAnimatedLayers(now) {
-  const w = imgRect.w;
-  const h = imgRect.h;
+  const w = imgRect.w, h = imgRect.h;
   if (w === 0 || h === 0 || stripWidth === 0) return;
 
   const t = now * 0.001;
@@ -338,27 +782,21 @@ function updateAnimatedLayers(now) {
   fc.globalCompositeOperation = 'source-over';
 }
 
-// Draws an organic, breathing liquid-ink mask that trails the cursor
 function drawOrganicReveal(now, mLocalX, mLocalY) {
-  const w = imgRect.w;
-  const h = imgRect.h;
+  const w = imgRect.w, h = imgRect.h;
   const rCtx = revealMask.getContext('2d');
   const t = now * 0.002;
 
   rCtx.globalCompositeOperation = 'source-over';
   rCtx.clearRect(0, 0, w, h);
 
-  // 1. Paint soft fading trail lobes so moving the mouse paints fluid color
   for (let i = 0; i < trail.length; i++) {
     const pt = trail[i];
-    const life = pt.alpha;
-    if (life <= 0.02) continue;
-
-    // Slight organic wobble on each trail drop
+    if (pt.alpha <= 0.02) continue;
     const r = pt.r * (0.85 + Math.sin(t * 2.2 + i) * 0.12);
     const g = rCtx.createRadialGradient(pt.x, pt.y, r * 0.1, pt.x, pt.y, r);
-    g.addColorStop(0, `rgba(255,255,255,${life * 0.95})`);
-    g.addColorStop(0.55, `rgba(255,255,255,${life * 0.45})`);
+    g.addColorStop(0, `rgba(255,255,255,${pt.alpha * 0.95})`);
+    g.addColorStop(0.55, `rgba(255,255,255,${pt.alpha * 0.45})`);
     g.addColorStop(1, 'rgba(255,255,255,0)');
     rCtx.fillStyle = g;
     rCtx.beginPath();
@@ -366,7 +804,6 @@ function drawOrganicReveal(now, mLocalX, mLocalY) {
     rCtx.fill();
   }
 
-  // 2. Main morphing organic blob around the cursor
   if (mouse.active) {
     rCtx.save();
     rCtx.translate(mLocalX, mLocalY);
@@ -395,21 +832,15 @@ function drawOrganicReveal(now, mLocalX, mLocalY) {
     rCtx.restore();
   }
 
-  // 3. Composite the moving full-color letters inside the organic mask
   rCtx.globalCompositeOperation = 'source-in';
   rCtx.drawImage(frameColor, 0, 0);
   rCtx.globalCompositeOperation = 'source-over';
 }
 
-// ============================================================
-// 4. AUTOMATIC FACE LANDMARK DETECTION (MediaPipe)
-// ============================================================
 async function initFaceLandmarker(imageEl) {
   try {
     statusPill.textContent = 'Scanning features…';
-    const vision = await FilesetResolver.forVisionTasks(
-      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm"
-    );
+    const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm");
     const landmarker = await FaceLandmarker.createFromOptions(vision, {
       baseOptions: {
         modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task"
@@ -423,18 +854,14 @@ async function initFaceLandmarker(imageEl) {
       detectedLandmarks = result.faceLandmarks[0];
       const xs = detectedLandmarks.map(p => p.x);
       const ys = detectedLandmarks.map(p => p.y);
-      faceBounds = {
-        minX: Math.min(...xs), maxX: Math.max(...xs),
-        minY: Math.min(...ys), maxY: Math.max(...ys)
-      };
+      faceBounds = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
       statusPill.textContent = 'Hover any part & click to zoom';
       setTimeout(() => { statusPill.style.opacity = '0.5'; }, 3500);
     } else {
-      statusPill.textContent = 'Portrait ready (hover to reveal color)';
+      statusPill.textContent = 'Portrait ready';
     }
-  } catch (err) {
-    console.warn('Face landmark detection unavailable:', err);
-    statusPill.textContent = 'Portrait ready (hover to reveal color)';
+  } catch {
+    statusPill.textContent = 'Portrait ready';
   }
 }
 
@@ -455,7 +882,6 @@ function identifyFeatureAt(nx, ny) {
   if (!detectedLandmarks || !faceBounds) {
     return { id: 'face_other', x: 0.5, y: 0.5, ...FEATURE_QUOTES.face_other };
   }
-
   if (ny < faceBounds.minY + 0.03) {
     const c = getGroupCenter('hair_top');
     return { id: 'hair_top', x: c.x, y: c.y, ...FEATURE_QUOTES.hair_top };
@@ -479,16 +905,13 @@ function identifyFeatureAt(nx, ny) {
       }
     }
   }
-
   const center = getGroupCenter(bestGroup);
   return { id: bestGroup, x: center.x, y: center.y, ...FEATURE_QUOTES[bestGroup] };
 }
 
-// ============================================================
-// 5. SMOOTH ZOOM & RENDER LOOP
-// ============================================================
 function triggerZoom(feature) {
   isZoomed = true;
+  document.body.classList.add('zoomed');
   targetCam = { x: feature.x, y: feature.y, zoom: feature.zoom || 2.6 };
   quoteTitle.textContent = feature.title;
   quoteSub.textContent = `"${feature.quote}"`;
@@ -499,6 +922,7 @@ function triggerZoom(feature) {
 
 function resetZoom() {
   isZoomed = false;
+  document.body.classList.remove('zoomed');
   targetCam = { x: 0.5, y: 0.5, zoom: 1 };
   quoteOverlay.classList.remove('visible');
   canvas.style.cursor = 'crosshair';
@@ -513,7 +937,6 @@ function render(now) {
   cam.y += (targetCam.y - cam.y) * ease;
   cam.zoom += (targetCam.zoom - cam.zoom) * ease;
 
-  // Fade out trailing fluid drops smoothly
   for (let i = trail.length - 1; i >= 0; i--) {
     trail[i].alpha -= dt * 1.45;
     if (trail[i].alpha <= 0) trail.splice(i, 1);
@@ -544,7 +967,6 @@ function render(now) {
   ctx.drawImage(img, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
   ctx.globalAlpha = 1;
 
-  // Base moving B&W text portrait
   ctx.drawImage(frameBW, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
 
   const mImgX = (mouse.x - canvas.width / 2) / cam.zoom + focusX;
@@ -554,7 +976,6 @@ function render(now) {
   const mNormX = mLocalX / imgRect.w;
   const mNormY = mLocalY / imgRect.h;
 
-  // Full color fade-in when zoomed
   const zoomColorAlpha = Math.max(0, Math.min(1, (cam.zoom - 1.02) / 0.85));
   if (zoomColorAlpha > 0.01) {
     ctx.globalAlpha = zoomColorAlpha;
@@ -562,13 +983,11 @@ function render(now) {
     ctx.globalAlpha = 1;
   }
 
-  // Fluid organic feathered color trail on hover
   if (!isZoomed && zoomColorAlpha < 0.99 && (mouse.active || trail.length > 0)) {
     drawOrganicReveal(now, mLocalX, mLocalY);
     ctx.drawImage(revealMask, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
   }
 
-  // Floating hover label
   if (!isZoomed && mouse.active) {
     const feature = identifyFeatureAt(mNormX, mNormY);
     currentHoverFeature = feature;
@@ -591,7 +1010,7 @@ function render(now) {
   requestAnimationFrame(render);
 }
 
-window.addEventListener('pointermove', e => {
+canvas.addEventListener('pointermove', e => {
   mouse.x = e.clientX;
   mouse.y = e.clientY;
   mouse.active = true;
@@ -602,26 +1021,18 @@ window.addEventListener('pointermove', e => {
     const mLocalX = ((e.clientX - canvas.width / 2) / cam.zoom + focusX) - imgRect.x;
     const mLocalY = ((e.clientY - canvas.height / 2) / cam.zoom + focusY) - imgRect.y;
 
-    trail.push({
-      x: mLocalX,
-      y: mLocalY,
-      r: SPOTLIGHT_RADIUS * (0.62 + Math.random() * 0.25),
-      alpha: 0.92
-    });
+    trail.push({ x: mLocalX, y: mLocalY, r: SPOTLIGHT_RADIUS * (0.62 + Math.random() * 0.25), alpha: 0.92 });
     if (trail.length > TRAIL_MAX) trail.shift();
   }
 });
-window.addEventListener('pointerleave', () => {
+canvas.addEventListener('pointerleave', () => {
   mouse.active = false;
   currentHoverFeature = null;
   hoverBox.classList.remove('visible');
 });
 canvas.addEventListener('click', () => {
-  if (isZoomed) {
-    resetZoom();
-  } else if (currentHoverFeature) {
-    triggerZoom(currentHoverFeature);
-  }
+  if (isZoomed) resetZoom();
+  else if (currentHoverFeature) triggerZoom(currentHoverFeature);
 });
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && isZoomed) resetZoom();
