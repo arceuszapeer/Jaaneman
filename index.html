@@ -8,7 +8,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%;
-    background: #070709;
+    background: #050507;
     color: #f4eef0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
@@ -38,7 +38,7 @@
     top: 16px; right: 20px;
     font-size: 11px;
     letter-spacing: 0.08em;
-    color: rgba(255, 220, 230, 0.85);
+    color: rgba(255, 220, 230, 0.88);
     background: rgba(18, 16, 22, 0.72);
     border: 1px solid rgba(255, 110, 145, 0.25);
     padding: 6px 12px;
@@ -48,7 +48,6 @@
     transition: opacity 0.4s ease;
   }
 
-  /* Live subtle hover label near bottom */
   #hoverBadge {
     position: fixed;
     bottom: 68px;
@@ -57,8 +56,8 @@
     font-size: 11px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgba(255, 210, 224, 0.85);
-    background: rgba(10, 10, 14, 0.65);
+    color: rgba(255, 210, 224, 0.9);
+    background: rgba(10, 10, 14, 0.7);
     border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 5px 14px;
     border-radius: 999px;
@@ -69,7 +68,6 @@
   }
   #hoverBadge.visible { opacity: 1; }
 
-  /* Zoomed quote overlay */
   #quoteOverlay {
     position: fixed;
     inset: 0;
@@ -83,7 +81,7 @@
     z-index: 20;
     text-align: center;
     padding: 24px;
-    background: radial-gradient(circle, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.14) 60%, transparent 100%);
+    background: radial-gradient(circle, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.12) 60%, transparent 100%);
   }
   #quoteOverlay.visible { opacity: 1; }
   #quoteTitle {
@@ -109,7 +107,6 @@
   }
   #quoteOverlay.visible #quoteSub { transform: translateY(0); }
 
-  /* Bottom quick-jump HUD */
   .hud-bottom {
     position: fixed;
     bottom: 18px;
@@ -121,7 +118,7 @@
     justify-content: center;
     padding: 7px 12px;
     border-radius: 999px;
-    background: rgba(12, 12, 16, 0.75);
+    background: rgba(12, 12, 16, 0.78);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     z-index: 30;
@@ -129,7 +126,7 @@
   .hud-btn {
     background: transparent;
     border: none;
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(255, 255, 255, 0.65);
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -170,15 +167,15 @@
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm/../vision_bundle.mjs";
 
 // ============================================================
-// 1. CONFIGURATION — EDIT PHOTO & QUOTES HERE
+// 1. CONFIGURATION
 // ============================================================
-const PHOTO_SRC = './her.jpg';   // Name of your photo in the same folder
-const SPOTLIGHT_RADIUS = 130;    // Color reveal radius on hover (px)
-const DWELL_MS = 1050;           // Hold time (ms) before zooming in
-const ZOOM_HOLD_MS = 3200;       // How long to stay zoomed in (ms)
-const CELL_SIZE = 10;            // Smaller = denser text & sharper portrait (9–13 ideal)
+const PHOTO_SRC = './her.jpg';
+const SPOTLIGHT_RADIUS = 135;    // Color reveal radius on hover (px)
+const DWELL_MS = 2200;           // Hold time (ms) before zooming in (2.2s)
+const ZOOM_HOLD_MS = 3500;       // How long to stay zoomed in (ms)
+const FONT_SIZE = 7.5;           // Smaller = even sharper facial detail
+const LINE_HEIGHT = 7.8;         // Tight vertical line spacing (no overlap)
 
-// Unique heading & quote for every automatically detected area
 const FEATURE_QUOTES = {
   left_eye:      { label: "Left Eye",       zoom: 3.1, title: "i love your left eye",        quote: "i love the way it looks at me when you're happy" },
   right_eye:     { label: "Right Eye",      zoom: 3.1, title: "i love your right eye",       quote: "like staring into the calmest, prettiest galaxy" },
@@ -200,7 +197,6 @@ const FEATURE_QUOTES = {
   face_other:    { label: "You",            zoom: 2.3, title: "i love everything about you", quote: "not a single pixel of you i wouldn't fall for again" }
 };
 
-// MediaPipe 468-point facial landmark groups
 const LANDMARK_GROUPS = {
   left_eyelash:  [246, 161, 160, 159, 158, 157, 173],
   right_eyelash: [466, 388, 387, 386, 385, 384, 398],
@@ -218,7 +214,6 @@ const LANDMARK_GROUPS = {
   chin:          [152, 377, 400, 378, 379, 176, 149, 148]
 };
 
-// "I love you" in 52 languages
 const PHRASES = [
   "I love you", "Je t'aime", "Te amo", "Ich liebe dich", "Ti amo", "Eu te amo",
   "Ik hou van jou", "Jag älskar dig", "Jeg elsker deg", "Jeg elsker dig", "Rakastan sinua",
@@ -234,12 +229,14 @@ const PHRASES = [
 ];
 
 // ============================================================
-// 2. STATE & DOM
+// 2. CANVAS LAYERS (PRE-RENDERED FOR MAXIMUM SHARPNESS & 60FPS)
 // ============================================================
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d');
-const offCanvas = document.createElement('canvas');
-const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+
+// Pre-rendered layers: grayscale text portrait + full-color text portrait
+const bwLayer = document.createElement('canvas');
+const colorLayer = document.createElement('canvas');
 
 const statusPill = document.getElementById('statusPill');
 const hoverBadge = document.getElementById('hoverBadge');
@@ -251,9 +248,7 @@ let img = new Image();
 img.crossOrigin = 'anonymous';
 img.src = PHOTO_SRC;
 
-let cells = [];
 let imgRect = { x: 0, y: 0, w: 0, h: 0 };
-
 let detectedLandmarks = null;
 let faceBounds = null;
 
@@ -267,7 +262,78 @@ let isZoomed = false;
 let zoomTimeout = null;
 
 // ============================================================
-// 3. AUTOMATIC FACE LANDMARK DETECTION (MediaPipe)
+// 3. BUILD RAZOR-SHARP TEXT-MASKED PORTRAIT LAYERS
+// ============================================================
+function buildPortraitLayers() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  canvas.width = vw;
+  canvas.height = vh;
+
+  if (!img.complete || img.naturalWidth === 0) return;
+
+  const scale = Math.min(vw / img.naturalWidth, vh / img.naturalHeight) * 0.94;
+  const w = Math.floor(img.naturalWidth * scale);
+  const h = Math.floor(img.naturalHeight * scale);
+  imgRect = {
+    x: Math.floor((vw - w) / 2),
+    y: Math.floor((vh - h) / 2),
+    w, h
+  };
+
+  // Render at 2x resolution internally so zooming stays super crisp
+  const hiW = w * 2;
+  const hiH = h * 2;
+  const hiFont = FONT_SIZE * 2;
+  const hiLine = LINE_HEIGHT * 2;
+
+  // Step A: Build crisp non-overlapping text mask
+  const textMask = document.createElement('canvas');
+  textMask.width = hiW;
+  textMask.height = hiH;
+  const tCtx = textMask.getContext('2d');
+  tCtx.fillStyle = '#000';
+  tCtx.fillRect(0, 0, hiW, hiH);
+  tCtx.fillStyle = '#fff';
+  tCtx.font = `700 ${hiFont}px "Segoe UI", system-ui, sans-serif`;
+  tCtx.textBaseline = 'top';
+
+  let idx = 0;
+  for (let y = 0; y < hiH; y += hiLine) {
+    let x = -((idx * 17) % 60); // slight stagger per row for organic look
+    while (x < hiW) {
+      const phrase = PHRASES[idx % PHRASES.length] + '  ';
+      tCtx.fillText(phrase, x, y);
+      x += tCtx.measureText(phrase).width;
+      idx++;
+    }
+  }
+
+  // Step B: Full-color text portrait (every single letter gets the EXACT pixel color underneath it)
+  colorLayer.width = hiW;
+  colorLayer.height = hiH;
+  const cCtx = colorLayer.getContext('2d');
+  cCtx.drawImage(textMask, 0, 0);
+  cCtx.globalCompositeOperation = 'source-in';
+  cCtx.filter = 'contrast(1.18) saturate(1.22) brightness(1.08)';
+  cCtx.drawImage(img, 0, 0, hiW, hiH);
+  cCtx.filter = 'none';
+  cCtx.globalCompositeOperation = 'source-over';
+
+  // Step C: High-contrast B&W text portrait
+  bwLayer.width = hiW;
+  bwLayer.height = hiH;
+  const bCtx = bwLayer.getContext('2d');
+  bCtx.drawImage(textMask, 0, 0);
+  bCtx.globalCompositeOperation = 'source-in';
+  bCtx.filter = 'grayscale(1) contrast(1.38) brightness(1.12)';
+  bCtx.drawImage(img, 0, 0, hiW, hiH);
+  bCtx.filter = 'none';
+  bCtx.globalCompositeOperation = 'source-over';
+}
+
+// ============================================================
+// 4. AUTOMATIC FACE LANDMARK DETECTION (MediaPipe)
 // ============================================================
 async function initFaceLandmarker(imageEl) {
   try {
@@ -292,7 +358,7 @@ async function initFaceLandmarker(imageEl) {
         minX: Math.min(...xs), maxX: Math.max(...xs),
         minY: Math.min(...ys), maxY: Math.max(...ys)
       };
-      statusPill.textContent = 'Hover any feature & hold to zoom';
+      statusPill.textContent = 'Hover any feature & hold (2s) to zoom';
       setTimeout(() => { statusPill.style.opacity = '0.55'; }, 3500);
     } else {
       statusPill.textContent = 'Portrait ready (hover to reveal color)';
@@ -315,241 +381,4 @@ function getGroupCenter(groupName) {
   return { x: sx / indices.length, y: sy / indices.length };
 }
 
-function identifyFeatureAt(nx, ny) {
-  if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
-  if (!detectedLandmarks || !faceBounds) {
-    return { id: 'face_other', x: nx, y: ny, ...FEATURE_QUOTES.face_other };
-  }
-
-  // Hair zones inferred around face bounding box
-  if (ny < faceBounds.minY + 0.03) {
-    return { id: 'hair_top', x: nx, y: ny, ...FEATURE_QUOTES.hair_top };
-  }
-  if (nx < faceBounds.minX - 0.01 && ny < faceBounds.maxY + 0.08) {
-    return { id: 'hair_left', x: nx, y: ny, ...FEATURE_QUOTES.hair_left };
-  }
-  if (nx > faceBounds.maxX + 0.01 && ny < faceBounds.maxY + 0.08) {
-    return { id: 'hair_right', x: nx, y: ny, ...FEATURE_QUOTES.hair_right };
-  }
-
-  // Closest facial landmark group
-  let bestGroup = 'face_other';
-  let bestDist = 0.075;
-  for (const [group, indices] of Object.entries(LANDMARK_GROUPS)) {
-    for (const idx of indices) {
-      const lm = detectedLandmarks[idx];
-      const d = Math.hypot(nx - lm.x, ny - lm.y);
-      if (d < bestDist) {
-        bestDist = d;
-        bestGroup = group;
-      }
-    }
-  }
-  return { id: bestGroup, x: nx, y: ny, ...FEATURE_QUOTES[bestGroup] };
-}
-
-// ============================================================
-// 4. MOSAIC BUILDER & ANIMATION LOOP
-// ============================================================
-function buildMosaic() {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  canvas.width = vw;
-  canvas.height = vh;
-
-  if (!img.complete || img.naturalWidth === 0) return;
-
-  const scale = Math.min(vw / img.naturalWidth, vh / img.naturalHeight) * 0.94;
-  const w = Math.floor(img.naturalWidth * scale);
-  const h = Math.floor(img.naturalHeight * scale);
-  imgRect = {
-    x: Math.floor((vw - w) / 2),
-    y: Math.floor((vh - h) / 2),
-    w, h
-  };
-
-  offCanvas.width = w;
-  offCanvas.height = h;
-  offCtx.drawImage(img, 0, 0, w, h);
-  const pixels = offCtx.getImageData(0, 0, w, h).data;
-
-  cells = [];
-  let phraseIdx = 0;
-  for (let y = 0; y < h; y += CELL_SIZE) {
-    for (let x = 0; x < w; x += CELL_SIZE * 2.15) {
-      const px = Math.min(w - 1, Math.floor(x + CELL_SIZE));
-      const py = Math.min(h - 1, Math.floor(y + CELL_SIZE / 2));
-      const i = (py * w + px) * 4;
-      const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (lum < 12) continue;
-
-      const bw = Math.max(18, Math.min(255, Math.pow(lum / 255, 1.15) * 255));
-      cells.push({
-        nx: (x + CELL_SIZE) / w,
-        ny: (y + CELL_SIZE / 2) / h,
-        r, g, b,
-        bw: Math.round(bw),
-        text: PHRASES[phraseIdx % PHRASES.length]
-      });
-      phraseIdx++;
-    }
-  }
-}
-
-function triggerZoom(feature) {
-  isZoomed = true;
-  targetCam = { x: feature.x, y: feature.y, zoom: feature.zoom || 2.6 };
-  quoteTitle.textContent = feature.title;
-  quoteSub.textContent = `"${feature.quote}"`;
-  quoteOverlay.classList.add('visible');
-  hoverBadge.classList.remove('visible');
-
-  document.querySelectorAll('.hud-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.zone === feature.id);
-  });
-
-  clearTimeout(zoomTimeout);
-  zoomTimeout = setTimeout(resetZoom, ZOOM_HOLD_MS);
-}
-
-function resetZoom() {
-  isZoomed = false;
-  targetCam = { x: 0.5, y: 0.5, zoom: 1 };
-  quoteOverlay.classList.remove('visible');
-  clearTimeout(zoomTimeout);
-
-  document.querySelectorAll('.hud-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.zone === 'reset');
-  });
-}
-
-function render(now) {
-  cam.x += (targetCam.x - cam.x) * 0.08;
-  cam.y += (targetCam.y - cam.y) * 0.08;
-  cam.zoom += (targetCam.zoom - cam.zoom) * 0.08;
-
-  ctx.fillStyle = '#070709';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  if (cells.length === 0) {
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.font = '14px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Place her.jpg in the same folder as index.html to load the portrait.', canvas.width / 2, canvas.height / 2);
-    requestAnimationFrame(render);
-    return;
-  }
-
-  ctx.save();
-  const focusX = imgRect.x + cam.x * imgRect.w;
-  const focusY = imgRect.y + cam.y * imgRect.h;
-  ctx.translate(canvas.width / 2, canvas.height / 2);
-  ctx.scale(cam.zoom, cam.zoom);
-  ctx.translate(-focusX, -focusY);
-
-  ctx.font = `600 ${Math.max(8, CELL_SIZE * 0.84)}px sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  const mImgX = (mouse.x - canvas.width / 2) / cam.zoom + focusX;
-  const mImgY = (mouse.y - canvas.height / 2) / cam.zoom + focusY;
-  const mNormX = (mImgX - imgRect.x) / imgRect.w;
-  const mNormY = (mImgY - imgRect.y) / imgRect.h;
-
-  for (let i = 0; i < cells.length; i++) {
-    const c = cells[i];
-    const sx = imgRect.x + c.nx * imgRect.w;
-    const sy = imgRect.y + c.ny * imgRect.h;
-
-    let blend = 0;
-    if (isZoomed) {
-      blend = 0.88;
-    } else if (mouse.active) {
-      const dist = Math.hypot(sx - mImgX, sy - mImgY);
-      if (dist < SPOTLIGHT_RADIUS) blend = 1 - dist / SPOTLIGHT_RADIUS;
-    }
-
-    if (blend > 0.02) {
-      const r = Math.round(c.bw + (c.r - c.bw) * blend);
-      const g = Math.round(c.bw + (c.g - c.bw) * blend);
-      const b = Math.round(c.bw + (c.b - c.bw) * blend);
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
-    } else {
-      ctx.fillStyle = `rgb(${c.bw},${c.bw},${c.bw})`;
-    }
-    ctx.fillText(c.text, sx, sy);
-  }
-
-  // Dynamic dwell-to-zoom on whatever feature is under the cursor
-  if (!isZoomed && mouse.active) {
-    const feature = identifyFeatureAt(mNormX, mNormY);
-    if (feature) {
-      hoverBadge.textContent = feature.label;
-      hoverBadge.classList.add('visible');
-
-      if (dwellTarget !== feature.id) {
-        dwellTarget = feature.id;
-        dwellStart = now;
-      } else {
-        const progress = Math.min(1, (now - dwellStart) / DWELL_MS);
-        ctx.beginPath();
-        ctx.arc(mImgX, mImgY, 20, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-        ctx.strokeStyle = 'rgba(255, 110, 145, 0.92)';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        if (progress >= 1) {
-          dwellTarget = null;
-          triggerZoom(feature);
-        }
-      }
-    } else {
-      dwellTarget = null;
-      hoverBadge.classList.remove('visible');
-    }
-  } else if (!mouse.active) {
-    hoverBadge.classList.remove('visible');
-  }
-
-  ctx.restore();
-  requestAnimationFrame(render);
-}
-
-// HUD quick-jump buttons
-document.getElementById('hudBottom').addEventListener('click', e => {
-  const btn = e.target.closest('.hud-btn');
-  if (!btn) return;
-  const zone = btn.dataset.zone;
-  if (zone === 'reset') return resetZoom();
-  const center = getGroupCenter(zone);
-  triggerZoom({ id: zone, x: center.x, y: center.y, ...FEATURE_QUOTES[zone] });
-});
-
-window.addEventListener('pointermove', e => {
-  mouse.x = e.clientX;
-  mouse.y = e.clientY;
-  mouse.active = true;
-});
-window.addEventListener('pointerleave', () => {
-  mouse.active = false;
-  dwellTarget = null;
-  hoverBadge.classList.remove('visible');
-});
-canvas.addEventListener('click', () => {
-  if (isZoomed) resetZoom();
-});
-window.addEventListener('resize', buildMosaic);
-
-img.onload = async () => {
-  buildMosaic();
-  requestAnimationFrame(render);
-  await initFaceLandmarker(img);
-};
-img.onerror = () => {
-  statusPill.textContent = 'Missing her.jpg';
-  requestAnimationFrame(render);
-};
-</script>
-</body>
-</html>
+function
