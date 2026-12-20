@@ -552,11 +552,14 @@ function initYouTubePlayer() {
         trackArtist.textContent = 'Ready — press play';
       },
       onError: e => {
-        trackTitle.textContent = `YouTube error (${e.data})`;
-        trackArtist.textContent =
-          e.data === 101 || e.data === 150
-            ? 'This video disables embedding — skip to next'
-            : 'Check playlist ID or Shields';
+        if (e.data === 100 || e.data === 101 || e.data === 150) {
+          trackTitle.textContent = 'Skipping blocked song…';
+          trackArtist.textContent = 'Loading next playable track';
+          setTimeout(() => ytPlayer.nextVideo(), 400);
+        } else {
+          trackTitle.textContent = `YouTube error (${e.data})`;
+          trackArtist.textContent = 'Check playlist ID or connection';
+        }
       },
       onStateChange: e => {
         if (e.data === YT.PlayerState.PLAYING) {
