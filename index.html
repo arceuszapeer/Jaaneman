@@ -48,26 +48,42 @@
     transition: opacity 0.4s ease;
   }
 
-  #hoverBadge {
+  /* Small floating hover box that follows the cursor */
+  #hoverBox {
     position: fixed;
-    bottom: 68px;
-    left: 50%;
-    transform: translateX(-50%);
+    top: 0; left: 0;
+    transform: translate(-50%, -135%);
+    pointer-events: none;
+    z-index: 25;
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: rgba(14, 12, 18, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 110, 145, 0.42);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    white-space: nowrap;
+  }
+  #hoverBox.visible { opacity: 1; }
+  #hoverBox .hb-label {
     font-size: 11px;
+    font-weight: 600;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgba(255, 210, 224, 0.9);
-    background: rgba(10, 10, 14, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 5px 14px;
-    border-radius: 999px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-    z-index: 15;
+    color: #fff;
   }
-  #hoverBadge.visible { opacity: 1; }
+  #hoverBox .hb-hint {
+    margin-top: 2px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 175, 198, 0.85);
+  }
 
+  /* Dead-center zoomed quote overlay */
   #quoteOverlay {
     position: fixed;
     inset: 0;
@@ -77,11 +93,11 @@
     justify-content: center;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.55s ease;
+    transition: opacity 0.7s ease;
     z-index: 20;
     text-align: center;
     padding: 24px;
-    background: radial-gradient(circle, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.12) 60%, transparent 100%);
+    background: radial-gradient(circle at center, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.12) 55%, transparent 100%);
   }
   #quoteOverlay.visible { opacity: 1; }
   #quoteTitle {
@@ -89,55 +105,29 @@
     font-weight: 600;
     letter-spacing: 0.03em;
     color: #fff;
-    text-shadow: 0 4px 28px rgba(255, 110, 145, 0.7);
-    transform: translateY(10px);
-    transition: transform 0.6s ease;
+    text-shadow: 0 4px 28px rgba(255, 110, 145, 0.78), 0 2px 12px rgba(0,0,0,0.9);
+    transform: scale(0.96);
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  #quoteOverlay.visible #quoteTitle { transform: translateY(0); }
+  #quoteOverlay.visible #quoteTitle { transform: scale(1); }
   #quoteSub {
     margin-top: 12px;
     max-width: 640px;
     font-size: clamp(14px, 2vw, 20px);
     font-weight: 300;
     font-style: italic;
-    color: rgba(255, 232, 238, 0.94);
-    text-shadow: 0 2px 16px rgba(0,0,0,0.92);
-    transform: translateY(14px);
-    transition: transform 0.7s ease 0.08s;
+    color: rgba(255, 232, 238, 0.96);
+    text-shadow: 0 2px 16px rgba(0,0,0,0.95);
+    transform: translateY(8px);
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
   }
   #quoteOverlay.visible #quoteSub { transform: translateY(0); }
-
-  .hud-bottom {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: rgba(12, 12, 16, 0.78);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    z-index: 30;
-  }
-  .hud-btn {
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.65);
+  #zoomHint {
+    margin-top: 22px;
     font-size: 10px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    padding: 6px 11px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.25s ease;
-  }
-  .hud-btn:hover, .hud-btn.active {
-    color: #fff;
-    background: rgba(255, 110, 145, 0.25);
+    color: rgba(255, 255, 255, 0.52);
   }
 </style>
 </head>
@@ -147,20 +137,16 @@
 
 <div class="meta-top">52 Languages · Made for You</div>
 <div class="status-pill" id="statusPill">Loading portrait…</div>
-<div id="hoverBadge"></div>
+
+<div id="hoverBox">
+  <div class="hb-label" id="hbLabel"></div>
+  <div class="hb-hint">Click to zoom</div>
+</div>
 
 <div id="quoteOverlay">
   <div id="quoteTitle"></div>
   <div id="quoteSub"></div>
-</div>
-
-<div class="hud-bottom" id="hudBottom">
-  <button class="hud-btn active" data-zone="reset">PORTRAIT</button>
-  <button class="hud-btn" data-zone="left_eye">LEFT EYE</button>
-  <button class="hud-btn" data-zone="right_eye">RIGHT EYE</button>
-  <button class="hud-btn" data-zone="upper_lip">SMILE</button>
-  <button class="hud-btn" data-zone="nose_tip">NOSE</button>
-  <button class="hud-btn" data-zone="hair_top">HAIR</button>
+  <div id="zoomHint">Click anywhere to zoom out</div>
 </div>
 
 <script type="module">
@@ -171,30 +157,30 @@ import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 // ============================================================
 const PHOTO_SRC = './her.jpg';
 const SPOTLIGHT_RADIUS = 135;    // Color reveal radius on hover (px)
-const DWELL_MS = 2200;           // Hold time (ms) before zooming in (2.2s)
-const ZOOM_HOLD_MS = 3500;       // How long to stay zoomed in (ms)
-const FONT_SIZE = 7.5;           // Smaller = even sharper facial detail
-const LINE_HEIGHT = 7.8;         // Tight vertical line spacing (no overlap)
+const FONT_SIZE = 7.5;           // Smaller = sharper facial detail
+const LINE_HEIGHT = 7.8;         // Tight vertical line spacing
+const TEXT_SPEED = 14;           // Pixels per second for drifting "I love you" rows
+const ZOOM_SMOOTHNESS = 4.2;     // Higher = snappier, lower = slower cinematic glide
 
 const FEATURE_QUOTES = {
-  left_eye:      { label: "Left Eye",       zoom: 3.1, title: "i love your left eye",        quote: "i love the way it looks at me when you're happy" },
-  right_eye:     { label: "Right Eye",      zoom: 3.1, title: "i love your right eye",       quote: "like staring into the calmest, prettiest galaxy" },
-  left_eyelash:  { label: "Eyelashes",      zoom: 3.4, title: "i love your eyelashes",       quote: "every single blink feels like a movie scene" },
-  right_eyelash: { label: "Eyelashes",      zoom: 3.4, title: "i love your eyelashes",       quote: "delicate, effortless, and completely distracting" },
-  left_eyebrow:  { label: "Eyebrow",        zoom: 2.9, title: "i love your eyebrows",        quote: "they give away your thoughts before you even speak" },
-  right_eyebrow: { label: "Eyebrow",        zoom: 2.9, title: "i love your eyebrows",        quote: "the cutest little expression in the entire world" },
+  left_eye:      { label: "Left Eye",       zoom: 3.1, title: "i love your left eye",          quote: "i love the way it looks at me when you're happy" },
+  right_eye:     { label: "Right Eye",      zoom: 3.1, title: "i love your right eye",         quote: "like staring into the calmest, prettiest galaxy" },
+  left_eyelash:  { label: "Eyelashes",      zoom: 3.4, title: "i love your eyelashes",         quote: "every single blink feels like a movie scene" },
+  right_eyelash: { label: "Eyelashes",      zoom: 3.4, title: "i love your eyelashes",         quote: "delicate, effortless, and completely distracting" },
+  left_eyebrow:  { label: "Eyebrow",        zoom: 2.9, title: "i love your eyebrows",          quote: "they give away your thoughts before you even speak" },
+  right_eyebrow: { label: "Eyebrow",        zoom: 2.9, title: "i love your eyebrows",          quote: "the cutest little expression in the entire world" },
   nose_bridge:   { label: "Nose Bridge",    zoom: 2.8, title: "i love the bridge of your nose", quote: "sculpted like quiet poetry" },
-  nose_tip:      { label: "Nose",           zoom: 2.9, title: "i love your nose",            quote: "i just want to boop it every time i see you" },
-  upper_lip:     { label: "Smile",          zoom: 2.8, title: "i love your smile",           quote: "the warmest part of my entire day" },
-  lower_lip:     { label: "Lips",           zoom: 2.9, title: "i love your lips",            quote: "every word you say sounds like home to me" },
-  left_cheek:    { label: "Cheek",          zoom: 2.5, title: "i love your cheek",           quote: "where my eyes always wander when you laugh" },
-  right_cheek:   { label: "Cheek",          zoom: 2.5, title: "i love your cheek",           quote: "the prettiest blush in existence" },
-  forehead:      { label: "Forehead",       zoom: 2.4, title: "i love your forehead",        quote: "reserved strictly for soft kisses" },
-  chin:          { label: "Chin",           zoom: 2.6, title: "i love every angle of you",   quote: "there isn't a single angle that isn't unfair" },
-  hair_top:      { label: "Crown",          zoom: 2.1, title: "i love your hair",            quote: "wild, soft, and effortlessly you" },
-  hair_left:     { label: "Hair Strands",   zoom: 2.2, title: "i love these strands",        quote: "framing my favorite face in the world" },
-  hair_right:    { label: "Hair Strands",   zoom: 2.2, title: "i love these strands",        quote: "i could lose hours just admiring every detail" },
-  face_other:    { label: "You",            zoom: 2.3, title: "i love everything about you", quote: "not a single pixel of you i wouldn't fall for again" }
+  nose_tip:      { label: "Nose",           zoom: 2.9, title: "i love your nose",              quote: "i just want to boop it every time i see you" },
+  upper_lip:     { label: "Smile",          zoom: 2.8, title: "i love your smile",             quote: "the warmest part of my entire day" },
+  lower_lip:     { label: "Lips",           zoom: 2.9, title: "i love your lips",              quote: "every word you say sounds like home to me" },
+  left_cheek:    { label: "Cheek",          zoom: 2.5, title: "i love your cheek",             quote: "where my eyes always wander when you laugh" },
+  right_cheek:   { label: "Cheek",          zoom: 2.5, title: "i love your cheek",             quote: "the prettiest blush in existence" },
+  forehead:      { label: "Forehead",       zoom: 2.4, title: "i love your forehead",          quote: "reserved strictly for soft kisses" },
+  chin:          { label: "Chin",           zoom: 2.6, title: "i love every angle of you",     quote: "there isn't a single angle that isn't unfair" },
+  hair_top:      { label: "Crown",          zoom: 2.1, title: "i love your hair",              quote: "wild, soft, and effortlessly you" },
+  hair_left:     { label: "Hair Strands",   zoom: 2.2, title: "i love these strands",          quote: "framing my favorite face in the world" },
+  hair_right:    { label: "Hair Strands",   zoom: 2.2, title: "i love these strands",          quote: "i could lose hours just admiring every detail" },
+  face_other:    { label: "You",            zoom: 2.3, title: "i love everything about you",   quote: "not a single pixel of you i wouldn't fall for again" }
 };
 
 const LANDMARK_GROUPS = {
@@ -234,11 +220,18 @@ const PHRASES = [
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d');
 
-const bwLayer = document.createElement('canvas');
-const colorLayer = document.createElement('canvas');
+const bwPhoto = document.createElement('canvas');
+const colorPhoto = document.createElement('canvas');
+const frameBW = document.createElement('canvas');
+const frameColor = document.createElement('canvas');
+const textRowsCanvas = document.createElement('canvas');
+
+let stripText = '';
+let stripWidth = 0;
 
 const statusPill = document.getElementById('statusPill');
-const hoverBadge = document.getElementById('hoverBadge');
+const hoverBox = document.getElementById('hoverBox');
+const hbLabel = document.getElementById('hbLabel');
 const quoteOverlay = document.getElementById('quoteOverlay');
 const quoteTitle = document.getElementById('quoteTitle');
 const quoteSub = document.getElementById('quoteSub');
@@ -252,16 +245,15 @@ let detectedLandmarks = null;
 let faceBounds = null;
 
 let mouse = { x: -9999, y: -9999, active: false };
-let dwellTarget = null;
-let dwellStart = 0;
+let currentHoverFeature = null;
 
 let cam = { x: 0.5, y: 0.5, zoom: 1 };
 let targetCam = { x: 0.5, y: 0.5, zoom: 1 };
 let isZoomed = false;
-let zoomTimeout = null;
+let lastFrameTime = performance.now();
 
 // ============================================================
-// 3. FAST RAZOR-SHARP TEXT-MASKED PORTRAIT LAYERS
+// 3. BUILD BASE PHOTO LAYERS & TILEABLE TEXT STRIP
 // ============================================================
 function buildPortraitLayers() {
   const vw = window.innerWidth;
@@ -280,52 +272,69 @@ function buildPortraitLayers() {
     w, h
   };
 
-  // Render at 1x resolution (fast load, crisp vectors)
-  const textMask = document.createElement('canvas');
-  textMask.width = w;
-  textMask.height = h;
-  const tCtx = textMask.getContext('2d');
-  tCtx.fillStyle = '#fff';
-  tCtx.font = `700 ${FONT_SIZE}px "Segoe UI", system-ui, sans-serif`;
-  tCtx.textBaseline = 'top';
-
-  // Pre-measure each phrase ONCE instead of 20,000+ times
-  const measured = PHRASES.map(p => {
-    const text = p + '  ';
-    return { text, width: tCtx.measureText(text).width };
+  [bwPhoto, colorPhoto, frameBW, frameColor, textRowsCanvas].forEach(c => {
+    c.width = w;
+    c.height = h;
   });
 
-  let idx = 0;
-  for (let y = 0; y < h; y += LINE_HEIGHT) {
-    let x = -((idx * 17) % 60);
-    while (x < w) {
-      const m = measured[idx % measured.length];
-      tCtx.fillText(m.text, x, y);
-      x += m.width;
-      idx++;
-    }
-  }
-
-  // Full-color text portrait (no slow ctx.filter pass)
-  colorLayer.width = w;
-  colorLayer.height = h;
-  const cCtx = colorLayer.getContext('2d');
-  cCtx.drawImage(textMask, 0, 0);
-  cCtx.globalCompositeOperation = 'source-in';
+  const cCtx = colorPhoto.getContext('2d');
   cCtx.drawImage(img, 0, 0, w, h);
-  cCtx.globalCompositeOperation = 'source-over';
 
-  // High-contrast B&W text portrait using fast canvas compositing
-  bwLayer.width = w;
-  bwLayer.height = h;
-  const bCtx = bwLayer.getContext('2d');
+  const bCtx = bwPhoto.getContext('2d');
   bCtx.drawImage(img, 0, 0, w, h);
   bCtx.globalCompositeOperation = 'saturation';
   bCtx.fillStyle = 'hsl(0, 0%, 50%)';
   bCtx.fillRect(0, 0, w, h);
-  bCtx.globalCompositeOperation = 'destination-in';
-  bCtx.drawImage(textMask, 0, 0);
   bCtx.globalCompositeOperation = 'source-over';
+
+  const tCtx = textRowsCanvas.getContext('2d');
+  tCtx.font = `700 ${FONT_SIZE}px "Segoe UI", system-ui, sans-serif`;
+  stripText = PHRASES.join('   ') + '   ';
+  stripWidth = tCtx.measureText(stripText).width;
+}
+
+function updateAnimatedLayers(now) {
+  const w = imgRect.w;
+  const h = imgRect.h;
+  if (w === 0 || h === 0 || stripWidth === 0) return;
+
+  const t = now * 0.001;
+  const tCtx = textRowsCanvas.getContext('2d');
+  tCtx.clearRect(0, 0, w, h);
+  tCtx.fillStyle = '#fff';
+  tCtx.font = `700 ${FONT_SIZE}px "Segoe UI", system-ui, sans-serif`;
+  tCtx.textBaseline = 'top';
+
+  let rowIdx = 0;
+  for (let y = 0; y < h; y += LINE_HEIGHT) {
+    const dir = rowIdx % 2 === 0 ? 1 : -1;
+    const rowSpeed = TEXT_SPEED * (0.85 + (rowIdx % 3) * 0.15);
+    let offset = ((t * rowSpeed * dir) + rowIdx * 97) % stripWidth;
+    if (offset > 0) offset -= stripWidth;
+
+    let x = offset;
+    while (x < w) {
+      tCtx.fillText(stripText, x, y);
+      x += stripWidth;
+    }
+    rowIdx++;
+  }
+
+  const fbw = frameBW.getContext('2d');
+  fbw.globalCompositeOperation = 'source-over';
+  fbw.clearRect(0, 0, w, h);
+  fbw.drawImage(bwPhoto, 0, 0);
+  fbw.globalCompositeOperation = 'destination-in';
+  fbw.drawImage(textRowsCanvas, 0, 0);
+  fbw.globalCompositeOperation = 'source-over';
+
+  const fc = frameColor.getContext('2d');
+  fc.globalCompositeOperation = 'source-over';
+  fc.clearRect(0, 0, w, h);
+  fc.drawImage(colorPhoto, 0, 0);
+  fc.globalCompositeOperation = 'destination-in';
+  fc.drawImage(textRowsCanvas, 0, 0);
+  fc.globalCompositeOperation = 'source-over';
 }
 
 // ============================================================
@@ -354,8 +363,8 @@ async function initFaceLandmarker(imageEl) {
         minX: Math.min(...xs), maxX: Math.max(...xs),
         minY: Math.min(...ys), maxY: Math.max(...ys)
       };
-      statusPill.textContent = 'Hover any feature & hold (2.2s) to zoom';
-      setTimeout(() => { statusPill.style.opacity = '0.55'; }, 3500);
+      statusPill.textContent = 'Hover any part & click to zoom';
+      setTimeout(() => { statusPill.style.opacity = '0.5'; }, 3500);
     } else {
       statusPill.textContent = 'Portrait ready (hover to reveal color)';
     }
@@ -407,13 +416,12 @@ function identifyFeatureAt(nx, ny) {
     }
   }
 
-  // Always zoom to the exact CENTER of the detected feature
   const center = getGroupCenter(bestGroup);
   return { id: bestGroup, x: center.x, y: center.y, ...FEATURE_QUOTES[bestGroup] };
 }
 
 // ============================================================
-// 5. ZOOM & RENDER LOOP
+// 5. SMOOTH ZOOM & RENDER LOOP
 // ============================================================
 function triggerZoom(feature) {
   isZoomed = true;
@@ -421,36 +429,31 @@ function triggerZoom(feature) {
   quoteTitle.textContent = feature.title;
   quoteSub.textContent = `"${feature.quote}"`;
   quoteOverlay.classList.add('visible');
-  hoverBadge.classList.remove('visible');
-
-  document.querySelectorAll('.hud-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.zone === feature.id);
-  });
-
-  clearTimeout(zoomTimeout);
-  zoomTimeout = setTimeout(resetZoom, ZOOM_HOLD_MS);
+  hoverBox.classList.remove('visible');
+  canvas.style.cursor = 'zoom-out';
 }
 
 function resetZoom() {
   isZoomed = false;
   targetCam = { x: 0.5, y: 0.5, zoom: 1 };
   quoteOverlay.classList.remove('visible');
-  clearTimeout(zoomTimeout);
-
-  document.querySelectorAll('.hud-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.zone === 'reset');
-  });
+  canvas.style.cursor = 'crosshair';
 }
 
 function render(now) {
-  cam.x += (targetCam.x - cam.x) * 0.08;
-  cam.y += (targetCam.y - cam.y) * 0.08;
-  cam.zoom += (targetCam.zoom - cam.zoom) * 0.08;
+  const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
+  lastFrameTime = now;
+
+  // Frame-rate independent exponential smoothing for silky zoom
+  const ease = 1 - Math.exp(-ZOOM_SMOOTHNESS * dt);
+  cam.x += (targetCam.x - cam.x) * ease;
+  cam.y += (targetCam.y - cam.y) * ease;
+  cam.zoom += (targetCam.zoom - cam.zoom) * ease;
 
   ctx.fillStyle = '#050507';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  if (bwLayer.width === 0) {
+  if (bwPhoto.width === 0) {
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.font = '14px sans-serif';
     ctx.textAlign = 'center';
@@ -459,6 +462,9 @@ function render(now) {
     return;
   }
 
+  // Always keep the "I love you" rows drifting smoothly
+  updateAnimatedLayers(now);
+
   ctx.save();
   const focusX = imgRect.x + cam.x * imgRect.w;
   const focusY = imgRect.y + cam.y * imgRect.h;
@@ -466,25 +472,28 @@ function render(now) {
   ctx.scale(cam.zoom, cam.zoom);
   ctx.translate(-focusX, -focusY);
 
-  // Subtle base silhouette so shadows aren't completely crushed
+  // Subtle base silhouette so shadows stay visible
   ctx.globalAlpha = 0.08;
   ctx.drawImage(img, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
   ctx.globalAlpha = 1;
 
-  // Draw crisp B&W text portrait
-  ctx.drawImage(bwLayer, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
+  // Draw moving B&W text portrait
+  ctx.drawImage(frameBW, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
 
   const mImgX = (mouse.x - canvas.width / 2) / cam.zoom + focusX;
   const mImgY = (mouse.y - canvas.height / 2) / cam.zoom + focusY;
   const mNormX = (mImgX - imgRect.x) / imgRect.w;
   const mNormY = (mImgY - imgRect.y) / imgRect.h;
 
-  // Reveal full-color text portrait inside hover spotlight (or full color when zoomed)
-  if (isZoomed) {
-    ctx.globalAlpha = Math.min(1, (cam.zoom - 1) / 1.0);
-    ctx.drawImage(colorLayer, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
+  // Reveal moving full-color text portrait smoothly as camera zooms in or inside hover spotlight
+  const zoomColorAlpha = Math.max(0, Math.min(1, (cam.zoom - 1.02) / 0.85));
+  if (zoomColorAlpha > 0.01) {
+    ctx.globalAlpha = zoomColorAlpha;
+    ctx.drawImage(frameColor, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
     ctx.globalAlpha = 1;
-  } else if (mouse.active) {
+  }
+
+  if (!isZoomed && mouse.active && zoomColorAlpha < 0.99) {
     ctx.save();
     ctx.beginPath();
     ctx.arc(mImgX, mImgY, SPOTLIGHT_RADIUS, 0, Math.PI * 2);
@@ -495,55 +504,32 @@ function render(now) {
     ctx.fillStyle = grad;
     ctx.fillRect(imgRect.x, imgRect.y, imgRect.w, imgRect.h);
 
-    ctx.drawImage(colorLayer, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
+    ctx.drawImage(frameColor, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
     ctx.restore();
   }
 
-  // Center-snapped dwell-to-zoom progress ring
+  // Update floating hover box when exploring (no auto-zoom)
   if (!isZoomed && mouse.active) {
     const feature = identifyFeatureAt(mNormX, mNormY);
+    currentHoverFeature = feature;
     if (feature) {
-      hoverBadge.textContent = feature.label;
-      hoverBadge.classList.add('visible');
-
-      if (dwellTarget !== feature.id) {
-        dwellTarget = feature.id;
-        dwellStart = now;
-      } else {
-        const progress = Math.min(1, (now - dwellStart) / DWELL_MS);
-        const fx = imgRect.x + feature.x * imgRect.w;
-        const fy = imgRect.y + feature.y * imgRect.h;
-        ctx.beginPath();
-        ctx.arc(fx, fy, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-        ctx.strokeStyle = 'rgba(255, 110, 145, 0.92)';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        if (progress >= 1) {
-          dwellTarget = null;
-          triggerZoom(feature);
-        }
-      }
+      hbLabel.textContent = feature.label;
+      hoverBox.style.left = `${mouse.x}px`;
+      hoverBox.style.top = `${mouse.y}px`;
+      hoverBox.classList.add('visible');
+      canvas.style.cursor = 'pointer';
     } else {
-      dwellTarget = null;
-      hoverBadge.classList.remove('visible');
+      hoverBox.classList.remove('visible');
+      canvas.style.cursor = 'crosshair';
     }
-  } else if (!mouse.active) {
-    hoverBadge.classList.remove('visible');
+  } else {
+    currentHoverFeature = null;
+    hoverBox.classList.remove('visible');
   }
 
   ctx.restore();
   requestAnimationFrame(render);
 }
-
-document.getElementById('hudBottom').addEventListener('click', e => {
-  const btn = e.target.closest('.hud-btn');
-  if (!btn) return;
-  const zone = btn.dataset.zone;
-  if (zone === 'reset') return resetZoom();
-  const center = getGroupCenter(zone);
-  triggerZoom({ id: zone, x: center.x, y: center.y, ...FEATURE_QUOTES[zone] });
-});
 
 window.addEventListener('pointermove', e => {
   mouse.x = e.clientX;
@@ -552,16 +538,24 @@ window.addEventListener('pointermove', e => {
 });
 window.addEventListener('pointerleave', () => {
   mouse.active = false;
-  dwellTarget = null;
-  hoverBadge.classList.remove('visible');
+  currentHoverFeature = null;
+  hoverBox.classList.remove('visible');
 });
 canvas.addEventListener('click', () => {
-  if (isZoomed) resetZoom();
+  if (isZoomed) {
+    resetZoom();
+  } else if (currentHoverFeature) {
+    triggerZoom(currentHoverFeature);
+  }
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && isZoomed) resetZoom();
 });
 window.addEventListener('resize', buildPortraitLayers);
 
 img.onload = async () => {
   buildPortraitLayers();
+  lastFrameTime = performance.now();
   requestAnimationFrame(render);
   await initFaceLandmarker(img);
 };
