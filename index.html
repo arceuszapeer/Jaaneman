@@ -48,7 +48,6 @@
     transition: opacity 0.4s ease;
   }
 
-  /* Small floating hover box that follows the cursor */
   #hoverBox {
     position: fixed;
     top: 0; left: 0;
@@ -83,7 +82,6 @@
     color: rgba(255, 175, 198, 0.85);
   }
 
-  /* Dead-center zoomed quote overlay */
   #quoteOverlay {
     position: fixed;
     inset: 0;
@@ -156,11 +154,12 @@ import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 // 1. CONFIGURATION
 // ============================================================
 const PHOTO_SRC = './her.jpg';
-const SPOTLIGHT_RADIUS = 135;    // Color reveal radius on hover (px)
-const FONT_SIZE = 7.5;           // Smaller = sharper facial detail
-const LINE_HEIGHT = 7.8;         // Tight vertical line spacing
-const TEXT_SPEED = 14;           // Pixels per second for drifting "I love you" rows
-const ZOOM_SMOOTHNESS = 4.2;     // Higher = snappier, lower = slower cinematic glide
+const SPOTLIGHT_RADIUS = 135;    // Base size of the fluid reveal
+const TRAIL_MAX = 14;            // Number of trailing ink drops that fade out smoothly
+const FONT_SIZE = 7.5;
+const LINE_HEIGHT = 7.8;
+const TEXT_SPEED = 14;
+const ZOOM_SMOOTHNESS = 4.2;
 
 const FEATURE_QUOTES = {
   left_eye:      { label: "Left Eye",       zoom: 3.1, title: "i love your left eye",          quote: "i love the way it looks at me when you're happy" },
@@ -225,6 +224,7 @@ const colorPhoto = document.createElement('canvas');
 const frameBW = document.createElement('canvas');
 const frameColor = document.createElement('canvas');
 const textRowsCanvas = document.createElement('canvas');
+const revealMask = document.createElement('canvas'); // Dynamic feathered organic blob mask
 
 let stripText = '';
 let stripWidth = 0;
@@ -245,6 +245,7 @@ let detectedLandmarks = null;
 let faceBounds = null;
 
 let mouse = { x: -9999, y: -9999, active: false };
+let trail = []; // History of cursor positions for fluid watercolor trail
 let currentHoverFeature = null;
 
 let cam = { x: 0.5, y: 0.5, zoom: 1 };
@@ -272,7 +273,7 @@ function buildPortraitLayers() {
     w, h
   };
 
-  [bwPhoto, colorPhoto, frameBW, frameColor, textRowsCanvas].forEach(c => {
+  [bwPhoto, colorPhoto, frameBW, frameColor, textRowsCanvas, revealMask].forEach(c => {
     c.width = w;
     c.height = h;
   });
@@ -335,6 +336,69 @@ function updateAnimatedLayers(now) {
   fc.globalCompositeOperation = 'destination-in';
   fc.drawImage(textRowsCanvas, 0, 0);
   fc.globalCompositeOperation = 'source-over';
+}
+
+// Draws an organic, breathing liquid-ink mask that trails the cursor
+function drawOrganicReveal(now, mLocalX, mLocalY) {
+  const w = imgRect.w;
+  const h = imgRect.h;
+  const rCtx = revealMask.getContext('2d');
+  const t = now * 0.002;
+
+  rCtx.globalCompositeOperation = 'source-over';
+  rCtx.clearRect(0, 0, w, h);
+
+  // 1. Paint soft fading trail lobes so moving the mouse paints fluid color
+  for (let i = 0; i < trail.length; i++) {
+    const pt = trail[i];
+    const life = pt.alpha;
+    if (life <= 0.02) continue;
+
+    // Slight organic wobble on each trail drop
+    const r = pt.r * (0.85 + Math.sin(t * 2.2 + i) * 0.12);
+    const g = rCtx.createRadialGradient(pt.x, pt.y, r * 0.1, pt.x, pt.y, r);
+    g.addColorStop(0, `rgba(255,255,255,${life * 0.95})`);
+    g.addColorStop(0.55, `rgba(255,255,255,${life * 0.45})`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    rCtx.fillStyle = g;
+    rCtx.beginPath();
+    rCtx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    rCtx.fill();
+  }
+
+  // 2. Main morphing organic blob around the cursor
+  if (mouse.active) {
+    rCtx.save();
+    rCtx.translate(mLocalX, mLocalY);
+    rCtx.beginPath();
+    const steps = 40;
+    for (let i = 0; i <= steps; i++) {
+      const angle = (i / steps) * Math.PI * 2;
+      const wave =
+        Math.sin(angle * 3 + t * 1.9) * 0.14 +
+        Math.cos(angle * 5 - t * 1.3) * 0.08 +
+        Math.sin(angle * 2 + t * 0.9) * 0.07;
+      const rad = SPOTLIGHT_RADIUS * (0.95 + wave);
+      const px = Math.cos(angle) * rad;
+      const py = Math.sin(angle) * rad;
+      if (i === 0) rCtx.moveTo(px, py);
+      else rCtx.lineTo(px, py);
+    }
+    rCtx.closePath();
+
+    const mainGrad = rCtx.createRadialGradient(0, 0, SPOTLIGHT_RADIUS * 0.08, 0, 0, SPOTLIGHT_RADIUS * 1.25);
+    mainGrad.addColorStop(0, 'rgba(255,255,255,1)');
+    mainGrad.addColorStop(0.65, 'rgba(255,255,255,0.82)');
+    mainGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    rCtx.fillStyle = mainGrad;
+    rCtx.fill();
+    rCtx.restore();
+  }
+
+  // 3. Composite the moving full-color letters inside the organic mask
+  rCtx.globalCompositeOperation = 'source-in';
+  rCtx.drawImage(frameColor, 0, 0);
+  rCtx.globalCompositeOperation = 'source-over';
 }
 
 // ============================================================
@@ -444,11 +508,16 @@ function render(now) {
   const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
   lastFrameTime = now;
 
-  // Frame-rate independent exponential smoothing for silky zoom
   const ease = 1 - Math.exp(-ZOOM_SMOOTHNESS * dt);
   cam.x += (targetCam.x - cam.x) * ease;
   cam.y += (targetCam.y - cam.y) * ease;
   cam.zoom += (targetCam.zoom - cam.zoom) * ease;
+
+  // Fade out trailing fluid drops smoothly
+  for (let i = trail.length - 1; i >= 0; i--) {
+    trail[i].alpha -= dt * 1.45;
+    if (trail[i].alpha <= 0) trail.splice(i, 1);
+  }
 
   ctx.fillStyle = '#050507';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -462,7 +531,6 @@ function render(now) {
     return;
   }
 
-  // Always keep the "I love you" rows drifting smoothly
   updateAnimatedLayers(now);
 
   ctx.save();
@@ -472,20 +540,21 @@ function render(now) {
   ctx.scale(cam.zoom, cam.zoom);
   ctx.translate(-focusX, -focusY);
 
-  // Subtle base silhouette so shadows stay visible
   ctx.globalAlpha = 0.08;
   ctx.drawImage(img, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
   ctx.globalAlpha = 1;
 
-  // Draw moving B&W text portrait
+  // Base moving B&W text portrait
   ctx.drawImage(frameBW, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
 
   const mImgX = (mouse.x - canvas.width / 2) / cam.zoom + focusX;
   const mImgY = (mouse.y - canvas.height / 2) / cam.zoom + focusY;
-  const mNormX = (mImgX - imgRect.x) / imgRect.w;
-  const mNormY = (mImgY - imgRect.y) / imgRect.h;
+  const mLocalX = mImgX - imgRect.x;
+  const mLocalY = mImgY - imgRect.y;
+  const mNormX = mLocalX / imgRect.w;
+  const mNormY = mLocalY / imgRect.h;
 
-  // Reveal moving full-color text portrait smoothly as camera zooms in or inside hover spotlight
+  // Full color fade-in when zoomed
   const zoomColorAlpha = Math.max(0, Math.min(1, (cam.zoom - 1.02) / 0.85));
   if (zoomColorAlpha > 0.01) {
     ctx.globalAlpha = zoomColorAlpha;
@@ -493,22 +562,13 @@ function render(now) {
     ctx.globalAlpha = 1;
   }
 
-  if (!isZoomed && mouse.active && zoomColorAlpha < 0.99) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(mImgX, mImgY, SPOTLIGHT_RADIUS, 0, Math.PI * 2);
-    ctx.clip();
-    const grad = ctx.createRadialGradient(mImgX, mImgY, 10, mImgX, mImgY, SPOTLIGHT_RADIUS);
-    grad.addColorStop(0, 'rgba(255, 190, 200, 0.14)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(imgRect.x, imgRect.y, imgRect.w, imgRect.h);
-
-    ctx.drawImage(frameColor, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
-    ctx.restore();
+  // Fluid organic feathered color trail on hover
+  if (!isZoomed && zoomColorAlpha < 0.99 && (mouse.active || trail.length > 0)) {
+    drawOrganicReveal(now, mLocalX, mLocalY);
+    ctx.drawImage(revealMask, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
   }
 
-  // Update floating hover box when exploring (no auto-zoom)
+  // Floating hover label
   if (!isZoomed && mouse.active) {
     const feature = identifyFeatureAt(mNormX, mNormY);
     currentHoverFeature = feature;
@@ -535,6 +595,21 @@ window.addEventListener('pointermove', e => {
   mouse.x = e.clientX;
   mouse.y = e.clientY;
   mouse.active = true;
+
+  if (!isZoomed && imgRect.w > 0) {
+    const focusX = imgRect.x + cam.x * imgRect.w;
+    const focusY = imgRect.y + cam.y * imgRect.h;
+    const mLocalX = ((e.clientX - canvas.width / 2) / cam.zoom + focusX) - imgRect.x;
+    const mLocalY = ((e.clientY - canvas.height / 2) / cam.zoom + focusY) - imgRect.y;
+
+    trail.push({
+      x: mLocalX,
+      y: mLocalY,
+      r: SPOTLIGHT_RADIUS * (0.62 + Math.random() * 0.25),
+      alpha: 0.92
+    });
+    if (trail.length > TRAIL_MAX) trail.shift();
+  }
 });
 window.addEventListener('pointerleave', () => {
   mouse.active = false;
