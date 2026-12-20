@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>I LOVE UDITA</title>
+<title>I Love Udita</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -48,46 +48,44 @@
     transition: opacity 0.4s ease;
   }
 
-  /* ================= LEFT GLASSMORPHISM YOUTUBE PLAYER ================= */
+  /* ================= LEFT GLASSMORPHISM AUDIO PLAYER ================= */
   .side-left {
     position: fixed;
     left: 24px;
     top: 50%;
     transform: translateY(-50%);
-    width: 280px;
-    max-width: 25vw;
+    width: 268px;
+    max-width: 24vw;
     z-index: 30;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    transition: opacity 0.45s ease;
   }
 
   .glass-card {
-    background: rgba(16, 13, 20, 0.65);
+    background: rgba(16, 13, 20, 0.62);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(255, 120, 155, 0.22);
     border-radius: 18px;
-    padding: 14px;
+    padding: 16px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
   }
 
-  .yt-frame-wrap {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    min-height: 140px;
+  .now-playing {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .album-art {
+    width: 52px; height: 52px;
     border-radius: 12px;
-    overflow: hidden;
-    background: #000;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    object-fit: cover;
+    background: rgba(255, 110, 145, 0.14);
+    flex-shrink: 0;
   }
-  .yt-frame-wrap iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
+  .track-meta {
+    min-width: 0;
+    flex: 1;
   }
-
-  .track-meta { margin-top: 10px; }
   .track-title {
     font-size: 13px;
     font-weight: 600;
@@ -106,7 +104,7 @@
   }
 
   .progress-wrap {
-    margin-top: 10px;
+    margin-top: 14px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -129,11 +127,11 @@
   }
 
   .controls {
-    margin-top: 10px;
+    margin-top: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 18px;
   }
   .ctrl-btn {
     background: transparent;
@@ -155,52 +153,45 @@
     box-shadow: 0 4px 16px rgba(255, 110, 145, 0.45);
   }
 
-  .search-card { padding: 10px 12px; }
-  .search-row { display: flex; gap: 6px; }
-  .search-input {
-    flex: 1;
-    min-width: 0;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 10px;
-    padding: 7px 10px;
-    color: #fff;
-    font-size: 11px;
-    outline: none;
-    user-select: text;
-  }
-  .search-input::placeholder { color: rgba(255, 255, 255, 0.42); }
-  .search-btn {
-    background: rgba(255, 110, 145, 0.88);
-    border: none;
-    border-radius: 10px;
-    padding: 0 11px;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .search-results {
-    margin-top: 8px;
-    max-height: 135px;
+  .playlist-box {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    max-height: 170px;
     overflow-y: auto;
-    display: none;
+    display: flex;
     flex-direction: column;
     gap: 4px;
   }
-  .search-results.open { display: flex; }
+  .playlist-box::-webkit-scrollbar { width: 3px; }
+  .playlist-box::-webkit-scrollbar-thumb { background: rgba(255, 110, 145, 0.35); border-radius: 9px; }
+
   .pl-item {
+    display: flex;
+    flex-direction: column;
     padding: 6px 8px;
     border-radius: 8px;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.78);
     cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .pl-item:hover { background: rgba(255, 255, 255, 0.07); }
+  .pl-item.active { background: rgba(255, 110, 145, 0.2); }
+  .pl-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.88);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: background 0.2s ease, color 0.2s ease;
   }
-  .pl-item:hover { background: rgba(255, 110, 145, 0.22); color: #fff; }
+  .pl-item.active .pl-name { color: #ffd6e0; font-weight: 600; }
+  .pl-artist {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.45);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   /* ================= RIGHT SYNCED LYRICS PANEL ================= */
   .side-right {
@@ -216,6 +207,7 @@
     flex-direction: column;
     justify-content: center;
     pointer-events: none;
+    transition: opacity 0.45s ease;
   }
   .lyrics-label {
     font-size: 10px;
@@ -320,9 +312,7 @@
   body.zoomed .side-right {
     opacity: 0.15;
     pointer-events: none;
-    transition: opacity 0.45s ease;
   }
-  .side-left, .side-right { transition: opacity 0.45s ease; }
 
   @media (max-width: 900px) {
     .side-left, .side-right { display: none; }
@@ -336,22 +326,21 @@
 <div class="meta-top">52 Languages · Made for You</div>
 <div class="status-pill" id="statusPill">Loading portrait…</div>
 
-<!-- LEFT PANEL: YOUTUBE PLAYER + SEARCH -->
+<!-- LEFT PANEL: GLASSMORPHISM AUDIO-ONLY PLAYER -->
 <div class="side-left">
   <div class="glass-card">
-    <div class="yt-frame-wrap">
-      <div id="ytPlayer"></div>
-    </div>
-
-    <div class="track-meta">
-      <div class="track-title" id="trackTitle">ishq whisq</div>
-      <div class="track-artist" id="trackArtist">Loading playlist…</div>
+    <div class="now-playing">
+      <img class="album-art" id="albumArt" src="" alt="" />
+      <div class="track-meta">
+        <div class="track-title" id="trackTitle">Loading playlist…</div>
+        <div class="track-artist" id="trackArtist"></div>
+      </div>
     </div>
 
     <div class="progress-wrap">
       <span id="curTime">0:00</span>
       <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
-      <span id="durTime">0:00</span>
+      <span id="durTime">0:30</span>
     </div>
 
     <div class="controls">
@@ -359,15 +348,8 @@
       <button class="ctrl-btn play-main" id="playBtn" title="Play / Pause">▶</button>
       <button class="ctrl-btn" id="nextBtn" title="Next">⏭</button>
     </div>
-  </div>
 
-  <!-- SEARCH SONG OR PASTE YOUTUBE LINK -->
-  <div class="glass-card search-card">
-    <div class="search-row">
-      <input class="search-input" id="searchInput" type="text" placeholder="Search song or paste YT link…" />
-      <button class="search-btn" id="searchBtn">Play</button>
-    </div>
-    <div class="search-results" id="searchResults"></div>
+    <div class="playlist-box" id="playlistBox"></div>
   </div>
 </div>
 
@@ -392,7 +374,8 @@
   <div id="zoomHint">Click anywhere to zoom out</div>
 </div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<audio id="audioEl" crossorigin="anonymous"></audio>
+
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm/../vision_bundle.mjs";
 
@@ -400,15 +383,21 @@ import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 // 1. CONFIGURATION
 // ============================================================
 const PHOTO_SRC = './her.jpg';
-const YOUTUBE_PLAYLIST_ID = 'PLFFlbcTMpDjA';
-const YOUTUBE_API_KEY = ''; // Optional: add YouTube Data API v3 key for keyword search
-
 const SPOTLIGHT_RADIUS = 135;
 const TRAIL_MAX = 14;
 const FONT_SIZE = 7.5;
 const LINE_HEIGHT = 7.8;
 const TEXT_SPEED = 14;
 const ZOOM_SMOOTHNESS = 4.2;
+
+// Your playlist songs — add or reorder any titles you want!
+const PLAYLIST_QUERIES = [
+  "Sunroof Nicky Youre",
+  "Light Switch Charlie Puth",
+  "double take Dhruv",
+  "MIDDLE OF THE NIGHT Elley Duhe",
+  "Love Again Dua Lipa"
+];
 
 const FEATURE_QUOTES = {
   left_eye:      { label: "Left Eye",       zoom: 3.1, title: "i love your left eye",          quote: "i love the way it looks at me when you're happy" },
@@ -463,8 +452,10 @@ const PHRASES = [
 ];
 
 // ============================================================
-// 2. YOUTUBE IFRAME PLAYER + SYNCED LYRICS (LRCLIB)
+// 2. AUDIO-ONLY PLAYER + SYNCED LYRICS (iTunes + LRCLIB)
 // ============================================================
+const audioEl = document.getElementById('audioEl');
+const albumArt = document.getElementById('albumArt');
 const trackTitle = document.getElementById('trackTitle');
 const trackArtist = document.getElementById('trackArtist');
 const playBtn = document.getElementById('playBtn');
@@ -474,21 +465,25 @@ const progressBar = document.getElementById('progressBar');
 const progressFill = document.getElementById('progressFill');
 const curTimeEl = document.getElementById('curTime');
 const durTimeEl = document.getElementById('durTime');
-const searchInput = document.getElementById('searchInput');
-const searchBtn = document.getElementById('searchBtn');
-const searchResults = document.getElementById('searchResults');
+const playlistBox = document.getElementById('playlistBox');
 const lyricsTrack = document.getElementById('lyricsTrack');
 const lyricsViewport = document.getElementById('lyricsViewport');
 
-let ytPlayer = null;
+let playlist = [];
+let currentTrackIdx = 0;
 let syncedLyrics = [];
-let lastVideoId = '';
 
 function fmtTime(sec) {
   if (!Number.isFinite(sec)) return '0:00';
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60).toString().padStart(2, '0');
   return `${m}:${s}`;
+}
+
+async function fetchSong(query) {
+  const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=1`);
+  const data = await res.json();
+  return (data.results || []).find(r => r.previewUrl) || null;
 }
 
 function parseLRC(lrcText) {
@@ -504,175 +499,107 @@ function parseLRC(lrcText) {
   return lines;
 }
 
-async function loadLyricsForTitle(rawTitle, rawAuthor) {
-  const cleanTitle = (rawTitle || '')
-    .replace(/\(official.*?\)|\[official.*?\]|\(lyrics.*?\)|\[lyrics.*?\]|\|.*$/gi, '')
-    .replace(/ft\..*$/gi, '')
-    .trim();
-  const cleanArtist = (rawAuthor || '').replace(/- Topic|VEVO/gi, '').trim();
-
+async function loadLyrics(trackName, artistName) {
   syncedLyrics = [];
   lyricsTrack.style.transform = 'translateY(0)';
   lyricsTrack.innerHTML = `<div class="lyric-line active">Finding lyrics…</div>`;
   try {
-    const q = encodeURIComponent(cleanTitle + (cleanArtist ? ' ' + cleanArtist : ''));
-    const res = await fetch(`https://lrclib.net/api/search?q=${q}`);
-    const list = await res.json();
-    const match = list.find(i => i.syncedLyrics) || list[0];
-    if (match?.syncedLyrics) {
-      syncedLyrics = parseLRC(match.syncedLyrics);
+    const url = `https://lrclib.net/api/get?track_name=${encodeURIComponent(trackName)}&artist_name=${encodeURIComponent(artistName)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('not found');
+    const data = await res.json();
+    if (data.syncedLyrics) {
+      syncedLyrics = parseLRC(data.syncedLyrics);
       lyricsTrack.innerHTML = syncedLyrics.map(l => `<div class="lyric-line">${l.text}</div>`).join('');
-    } else if (match?.plainLyrics) {
-      const lines = match.plainLyrics.split('\n').filter(Boolean);
-      syncedLyrics = lines.map((text, i) => ({ time: i * 4, text }));
+    } else if (data.plainLyrics) {
+      const lines = data.plainLyrics.split('\n').filter(Boolean);
+      syncedLyrics = lines.map((text, i) => ({ time: i * 3, text }));
       lyricsTrack.innerHTML = lines.map(t => `<div class="lyric-line">${t}</div>`).join('');
     } else {
-      throw new Error('none');
+      throw new Error('empty');
     }
   } catch {
-    lyricsTrack.innerHTML = `<div class="lyric-line active">Enjoy the music ♥</div>`;
+    lyricsTrack.innerHTML = `<div class="lyric-line active">Enjoy the melody ♥</div>`;
   }
 }
 
-function initYouTubePlayer() {
-  if (ytPlayer) return;
-  ytPlayer = new YT.Player('ytPlayer', {
-    height: '180',
-    width: '320',
-    playerVars: {
-      listType: 'playlist',
-      list: YOUTUBE_PLAYLIST_ID,
-      playsinline: 1,
-      rel: 0,
-      modestbranding: 1,
-      origin: window.location.origin
-    },
-    events: {
-      onReady: () => {
-        trackArtist.textContent = 'Ready — press play';
-      },
-      onError: e => {
-        if (e.data === 100 || e.data === 101 || e.data === 150) {
-          trackTitle.textContent = 'Skipping blocked song…';
-          trackArtist.textContent = 'Loading next playable track';
-          setTimeout(() => ytPlayer.nextVideo(), 400);
-        } else {
-          trackTitle.textContent = `YouTube error (${e.data})`;
-          trackArtist.textContent = 'Check playlist ID or connection';
-        }
-      },
-      onStateChange: e => {
-        if (e.data === YT.PlayerState.PLAYING) {
-          playBtn.textContent = '⏸';
-          const data = ytPlayer.getVideoData();
-          if (data.video_id && data.video_id !== lastVideoId) {
-            lastVideoId = data.video_id;
-            trackTitle.textContent = data.title || 'Playing…';
-            trackArtist.textContent = data.author || '';
-            loadLyricsForTitle(data.title, data.author);
-          }
-        } else {
-          playBtn.textContent = '▶';
-        }
-      }
-    }
+function renderPlaylist() {
+  playlistBox.innerHTML = '';
+  playlist.forEach((song, i) => {
+    const div = document.createElement('div');
+    div.className = 'pl-item' + (i === currentTrackIdx ? ' active' : '');
+    div.innerHTML = `<div class="pl-name">${song.trackName}</div><div class="pl-artist">${song.artistName}</div>`;
+    div.onclick = () => loadTrack(i, true);
+    playlistBox.appendChild(div);
   });
 }
 
-// Handles race condition if YouTube API loads before this module script
-if (window.YT && window.YT.Player) {
-  initYouTubePlayer();
-} else {
-  window.onYouTubeIframeAPIReady = initYouTubePlayer;
+function loadTrack(idx, autoPlay = false) {
+  if (!playlist.length) return;
+  currentTrackIdx = (idx + playlist.length) % playlist.length;
+  const s = playlist[currentTrackIdx];
+  albumArt.src = (s.artworkUrl100 || '').replace('100x100', '300x300');
+  trackTitle.textContent = s.trackName;
+  trackArtist.textContent = s.artistName;
+  audioEl.src = s.previewUrl;
+  renderPlaylist();
+  loadLyrics(s.trackName, s.artistName);
+  if (autoPlay) {
+    audioEl.play().catch(() => {});
+    playBtn.textContent = '⏸';
+  }
 }
 
-setInterval(() => {
-  if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
-  const cur = ytPlayer.getCurrentTime() || 0;
-  const dur = ytPlayer.getDuration() || 0;
-  if (dur > 0) {
-    progressFill.style.width = `${(cur / dur) * 100}%`;
-    curTimeEl.textContent = fmtTime(cur);
-    durTimeEl.textContent = fmtTime(dur);
+async function initPlaylist() {
+  const results = await Promise.all(PLAYLIST_QUERIES.map(q => fetchSong(q).catch(() => null)));
+  playlist = results.filter(Boolean);
+  if (playlist.length > 0) loadTrack(0, false);
+  else trackTitle.textContent = 'Could not load tracks';
+}
+
+playBtn.addEventListener('click', () => {
+  if (!audioEl.src) return;
+  if (audioEl.paused) {
+    audioEl.play().catch(() => {});
+    playBtn.textContent = '⏸';
+  } else {
+    audioEl.pause();
+    playBtn.textContent = '▶';
   }
+});
+prevBtn.addEventListener('click', () => loadTrack(currentTrackIdx - 1, true));
+nextBtn.addEventListener('click', () => loadTrack(currentTrackIdx + 1, true));
+audioEl.addEventListener('ended', () => loadTrack(currentTrackIdx + 1, true));
+
+audioEl.addEventListener('timeupdate', () => {
+  const cur = audioEl.currentTime;
+  const dur = audioEl.duration || 30;
+  progressFill.style.width = `${(cur / dur) * 100}%`;
+  curTimeEl.textContent = fmtTime(cur);
+  durTimeEl.textContent = fmtTime(dur);
+
   if (syncedLyrics.length > 0) {
     let activeIdx = 0;
     for (let i = 0; i < syncedLyrics.length; i++) {
       if (cur >= syncedLyrics[i].time) activeIdx = i;
       else break;
     }
-    const els = lyricsTrack.querySelectorAll('.lyric-line');
-    els.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
-    const activeEl = els[activeIdx];
+    const lineEls = lyricsTrack.querySelectorAll('.lyric-line');
+    lineEls.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+    const activeEl = lineEls[activeIdx];
     if (activeEl) {
       const vpH = lyricsViewport.clientHeight;
-      lyricsTrack.style.transform = `translateY(${-(activeEl.offsetTop - vpH / 2 + activeEl.clientHeight / 2)}px)`;
+      const offset = activeEl.offsetTop - vpH / 2 + activeEl.clientHeight / 2;
+      lyricsTrack.style.transform = `translateY(${-offset}px)`;
     }
   }
-}, 250);
-
-playBtn.addEventListener('click', () => {
-  if (!ytPlayer) return;
-  if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
-  else ytPlayer.playVideo();
 });
-prevBtn.addEventListener('click', () => ytPlayer?.previousVideo());
-nextBtn.addEventListener('click', () => ytPlayer?.nextVideo());
+
 progressBar.addEventListener('click', e => {
-  if (!ytPlayer || !ytPlayer.getDuration()) return;
+  if (!audioEl.duration) return;
   const rect = progressBar.getBoundingClientRect();
-  ytPlayer.seekTo(((e.clientX - rect.left) / rect.width) * ytPlayer.getDuration(), true);
+  audioEl.currentTime = ((e.clientX - rect.left) / rect.width) * audioEl.duration;
 });
-
-async function runSearch() {
-  const input = searchInput.value.trim();
-  if (!input || !ytPlayer) return;
-
-  const listMatch = input.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-  if (listMatch) {
-    ytPlayer.loadPlaylist({ list: listMatch[1], listType: 'playlist' });
-    searchResults.classList.remove('open');
-    searchInput.value = '';
-    return;
-  }
-
-  const vidMatch = input.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/) || (/^[a-zA-Z0-9_-]{11}$/.test(input) ? [null, input] : null);
-  if (vidMatch) {
-    ytPlayer.loadVideoById(vidMatch[1]);
-    searchResults.classList.remove('open');
-    searchInput.value = '';
-    return;
-  }
-
-  if (!YOUTUBE_API_KEY) {
-    searchResults.innerHTML = `<div class="pl-item">Add YOUTUBE_API_KEY for search, or paste any YouTube link!</div>`;
-    searchResults.classList.add('open');
-    return;
-  }
-
-  searchResults.innerHTML = `<div class="pl-item">Searching YouTube…</div>`;
-  searchResults.classList.add('open');
-  try {
-    const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=${encodeURIComponent(input)}&key=${YOUTUBE_API_KEY}`);
-    const data = await res.json();
-    searchResults.innerHTML = '';
-    (data.items || []).forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'pl-item';
-      div.textContent = item.snippet.title;
-      div.onclick = () => {
-        ytPlayer.loadVideoById(item.id.videoId);
-        searchResults.classList.remove('open');
-        searchInput.value = '';
-      };
-      searchResults.appendChild(div);
-    });
-  } catch {
-    searchResults.innerHTML = `<div class="pl-item">Search error — try pasting a YouTube link</div>`;
-  }
-}
-searchBtn.addEventListener('click', runSearch);
-searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
 
 // ============================================================
 // 3. CANVAS LAYERS & PORTRAIT ENGINE
@@ -1058,6 +985,8 @@ img.onerror = () => {
   statusPill.textContent = 'Missing her.jpg';
   requestAnimationFrame(render);
 };
+
+initPlaylist();
 </script>
 </body>
 </html>
