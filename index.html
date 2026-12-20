@@ -48,203 +48,6 @@
     transition: opacity 0.4s ease;
   }
 
-  /* ================= LEFT GLASSMORPHISM AUDIO PLAYER ================= */
-  .side-left {
-    position: fixed;
-    left: 24px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 268px;
-    max-width: 24vw;
-    z-index: 30;
-    transition: opacity 0.45s ease;
-  }
-
-  .glass-card {
-    background: rgba(16, 13, 20, 0.62);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 120, 155, 0.22);
-    border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
-  }
-
-  .now-playing {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .album-art {
-    width: 52px; height: 52px;
-    border-radius: 12px;
-    object-fit: cover;
-    background: rgba(255, 110, 145, 0.14);
-    flex-shrink: 0;
-  }
-  .track-meta {
-    min-width: 0;
-    flex: 1;
-  }
-  .track-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .track-artist {
-    margin-top: 2px;
-    font-size: 11px;
-    color: rgba(255, 200, 215, 0.72);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .progress-wrap {
-    margin-top: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.5);
-  }
-  .progress-bar {
-    flex: 1;
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    cursor: pointer;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #ff6e91, #ffb3c6);
-    border-radius: 999px;
-  }
-
-  .controls {
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-  }
-  .ctrl-btn {
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 16px;
-    cursor: pointer;
-    transition: transform 0.15s ease, color 0.15s ease;
-  }
-  .ctrl-btn:hover { color: #fff; transform: scale(1.1); }
-  .ctrl-btn.play-main {
-    width: 38px; height: 38px;
-    border-radius: 50%;
-    background: rgba(255, 110, 145, 0.9);
-    color: #fff;
-    font-size: 14px;
-    display: grid;
-    place-items: center;
-    box-shadow: 0 4px 16px rgba(255, 110, 145, 0.45);
-  }
-
-  .playlist-box {
-    margin-top: 14px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    max-height: 170px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .playlist-box::-webkit-scrollbar { width: 3px; }
-  .playlist-box::-webkit-scrollbar-thumb { background: rgba(255, 110, 145, 0.35); border-radius: 9px; }
-
-  .pl-item {
-    display: flex;
-    flex-direction: column;
-    padding: 6px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease;
-  }
-  .pl-item:hover { background: rgba(255, 255, 255, 0.07); }
-  .pl-item.active { background: rgba(255, 110, 145, 0.2); }
-  .pl-name {
-    font-size: 11px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.88);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .pl-item.active .pl-name { color: #ffd6e0; font-weight: 600; }
-  .pl-artist {
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.45);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* ================= RIGHT SYNCED LYRICS PANEL ================= */
-  .side-right {
-    position: fixed;
-    right: 24px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 270px;
-    max-width: 24vw;
-    height: 62vh;
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    pointer-events: none;
-    transition: opacity 0.45s ease;
-  }
-  .lyrics-label {
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgba(255, 185, 205, 0.65);
-    margin-bottom: 10px;
-    text-align: right;
-  }
-  .lyrics-viewport {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
-  }
-  .lyrics-track {
-    position: absolute;
-    width: 100%;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    text-align: right;
-  }
-  .lyric-line {
-    font-size: 14px;
-    line-height: 1.55;
-    padding: 6px 0;
-    color: rgba(255, 255, 255, 0.28);
-    transition: color 0.35s ease, transform 0.35s ease, text-shadow 0.35s ease;
-  }
-  .lyric-line.active {
-    color: #fff;
-    font-size: 16px;
-    font-weight: 600;
-    text-shadow: 0 0 18px rgba(255, 110, 145, 0.72);
-    transform: translateX(-4px);
-  }
-
   /* Hover & Zoom Overlays */
   #hoverBox {
     position: fixed;
@@ -307,16 +110,6 @@
   }
   #quoteOverlay.visible #quoteSub { transform: translateY(0); }
   #zoomHint { margin-top: 22px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.52); }
-
-  body.zoomed .side-left,
-  body.zoomed .side-right {
-    opacity: 0.15;
-    pointer-events: none;
-  }
-
-  @media (max-width: 900px) {
-    .side-left, .side-right { display: none; }
-  }
 </style>
 </head>
 <body>
@@ -325,43 +118,6 @@
 
 <div class="meta-top">52 Languages · Made for You</div>
 <div class="status-pill" id="statusPill">Loading portrait…</div>
-
-<!-- LEFT PANEL: GLASSMORPHISM AUDIO-ONLY PLAYER -->
-<div class="side-left">
-  <div class="glass-card">
-    <div class="now-playing">
-      <img class="album-art" id="albumArt" src="" alt="" />
-      <div class="track-meta">
-        <div class="track-title" id="trackTitle">Loading playlist…</div>
-        <div class="track-artist" id="trackArtist"></div>
-      </div>
-    </div>
-
-    <div class="progress-wrap">
-      <span id="curTime">0:00</span>
-      <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
-      <span id="durTime">0:30</span>
-    </div>
-
-    <div class="controls">
-      <button class="ctrl-btn" id="prevBtn" title="Previous">⏮</button>
-      <button class="ctrl-btn play-main" id="playBtn" title="Play / Pause">▶</button>
-      <button class="ctrl-btn" id="nextBtn" title="Next">⏭</button>
-    </div>
-
-    <div class="playlist-box" id="playlistBox"></div>
-  </div>
-</div>
-
-<!-- RIGHT PANEL: SYNCED LYRICS -->
-<div class="side-right">
-  <div class="lyrics-label">Lyrics</div>
-  <div class="lyrics-viewport" id="lyricsViewport">
-    <div class="lyrics-track" id="lyricsTrack">
-      <div class="lyric-line active">Press play to begin the music…</div>
-    </div>
-  </div>
-</div>
 
 <div id="hoverBox">
   <div class="hb-label" id="hbLabel"></div>
@@ -373,8 +129,6 @@
   <div id="quoteSub"></div>
   <div id="zoomHint">Click anywhere to zoom out</div>
 </div>
-
-<audio id="audioEl" crossorigin="anonymous"></audio>
 
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm/../vision_bundle.mjs";
@@ -389,15 +143,6 @@ const FONT_SIZE = 7.5;
 const LINE_HEIGHT = 7.8;
 const TEXT_SPEED = 14;
 const ZOOM_SMOOTHNESS = 4.2;
-
-// Your playlist songs — add or reorder any titles you want!
-const PLAYLIST_QUERIES = [
-  "Sunroof Nicky Youre",
-  "Light Switch Charlie Puth",
-  "double take Dhruv",
-  "MIDDLE OF THE NIGHT Elley Duhe",
-  "Love Again Dua Lipa"
-];
 
 const FEATURE_QUOTES = {
   left_eye:      { label: "Left Eye",       zoom: 3.1, title: "i love your left eye",          quote: "i love the way it looks at me when you're happy" },
@@ -452,157 +197,7 @@ const PHRASES = [
 ];
 
 // ============================================================
-// 2. AUDIO-ONLY PLAYER + SYNCED LYRICS (iTunes + LRCLIB)
-// ============================================================
-const audioEl = document.getElementById('audioEl');
-const albumArt = document.getElementById('albumArt');
-const trackTitle = document.getElementById('trackTitle');
-const trackArtist = document.getElementById('trackArtist');
-const playBtn = document.getElementById('playBtn');
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
-const progressBar = document.getElementById('progressBar');
-const progressFill = document.getElementById('progressFill');
-const curTimeEl = document.getElementById('curTime');
-const durTimeEl = document.getElementById('durTime');
-const playlistBox = document.getElementById('playlistBox');
-const lyricsTrack = document.getElementById('lyricsTrack');
-const lyricsViewport = document.getElementById('lyricsViewport');
-
-let playlist = [];
-let currentTrackIdx = 0;
-let syncedLyrics = [];
-
-function fmtTime(sec) {
-  if (!Number.isFinite(sec)) return '0:00';
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60).toString().padStart(2, '0');
-  return `${m}:${s}`;
-}
-
-async function fetchSong(query) {
-  const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=1`);
-  const data = await res.json();
-  return (data.results || []).find(r => r.previewUrl) || null;
-}
-
-function parseLRC(lrcText) {
-  const lines = [];
-  for (const raw of lrcText.split('\n')) {
-    const match = raw.match(/^\[(\d{2}):(\d{2}\.?\d*)\](.*)/);
-    if (match) {
-      const time = parseInt(match[1], 10) * 60 + parseFloat(match[2]);
-      const text = match[3].trim();
-      if (text) lines.push({ time, text });
-    }
-  }
-  return lines;
-}
-
-async function loadLyrics(trackName, artistName) {
-  syncedLyrics = [];
-  lyricsTrack.style.transform = 'translateY(0)';
-  lyricsTrack.innerHTML = `<div class="lyric-line active">Finding lyrics…</div>`;
-  try {
-    const url = `https://lrclib.net/api/get?track_name=${encodeURIComponent(trackName)}&artist_name=${encodeURIComponent(artistName)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('not found');
-    const data = await res.json();
-    if (data.syncedLyrics) {
-      syncedLyrics = parseLRC(data.syncedLyrics);
-      lyricsTrack.innerHTML = syncedLyrics.map(l => `<div class="lyric-line">${l.text}</div>`).join('');
-    } else if (data.plainLyrics) {
-      const lines = data.plainLyrics.split('\n').filter(Boolean);
-      syncedLyrics = lines.map((text, i) => ({ time: i * 3, text }));
-      lyricsTrack.innerHTML = lines.map(t => `<div class="lyric-line">${t}</div>`).join('');
-    } else {
-      throw new Error('empty');
-    }
-  } catch {
-    lyricsTrack.innerHTML = `<div class="lyric-line active">Enjoy the melody ♥</div>`;
-  }
-}
-
-function renderPlaylist() {
-  playlistBox.innerHTML = '';
-  playlist.forEach((song, i) => {
-    const div = document.createElement('div');
-    div.className = 'pl-item' + (i === currentTrackIdx ? ' active' : '');
-    div.innerHTML = `<div class="pl-name">${song.trackName}</div><div class="pl-artist">${song.artistName}</div>`;
-    div.onclick = () => loadTrack(i, true);
-    playlistBox.appendChild(div);
-  });
-}
-
-function loadTrack(idx, autoPlay = false) {
-  if (!playlist.length) return;
-  currentTrackIdx = (idx + playlist.length) % playlist.length;
-  const s = playlist[currentTrackIdx];
-  albumArt.src = (s.artworkUrl100 || '').replace('100x100', '300x300');
-  trackTitle.textContent = s.trackName;
-  trackArtist.textContent = s.artistName;
-  audioEl.src = s.previewUrl;
-  renderPlaylist();
-  loadLyrics(s.trackName, s.artistName);
-  if (autoPlay) {
-    audioEl.play().catch(() => {});
-    playBtn.textContent = '⏸';
-  }
-}
-
-async function initPlaylist() {
-  const results = await Promise.all(PLAYLIST_QUERIES.map(q => fetchSong(q).catch(() => null)));
-  playlist = results.filter(Boolean);
-  if (playlist.length > 0) loadTrack(0, false);
-  else trackTitle.textContent = 'Could not load tracks';
-}
-
-playBtn.addEventListener('click', () => {
-  if (!audioEl.src) return;
-  if (audioEl.paused) {
-    audioEl.play().catch(() => {});
-    playBtn.textContent = '⏸';
-  } else {
-    audioEl.pause();
-    playBtn.textContent = '▶';
-  }
-});
-prevBtn.addEventListener('click', () => loadTrack(currentTrackIdx - 1, true));
-nextBtn.addEventListener('click', () => loadTrack(currentTrackIdx + 1, true));
-audioEl.addEventListener('ended', () => loadTrack(currentTrackIdx + 1, true));
-
-audioEl.addEventListener('timeupdate', () => {
-  const cur = audioEl.currentTime;
-  const dur = audioEl.duration || 30;
-  progressFill.style.width = `${(cur / dur) * 100}%`;
-  curTimeEl.textContent = fmtTime(cur);
-  durTimeEl.textContent = fmtTime(dur);
-
-  if (syncedLyrics.length > 0) {
-    let activeIdx = 0;
-    for (let i = 0; i < syncedLyrics.length; i++) {
-      if (cur >= syncedLyrics[i].time) activeIdx = i;
-      else break;
-    }
-    const lineEls = lyricsTrack.querySelectorAll('.lyric-line');
-    lineEls.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
-    const activeEl = lineEls[activeIdx];
-    if (activeEl) {
-      const vpH = lyricsViewport.clientHeight;
-      const offset = activeEl.offsetTop - vpH / 2 + activeEl.clientHeight / 2;
-      lyricsTrack.style.transform = `translateY(${-offset}px)`;
-    }
-  }
-});
-
-progressBar.addEventListener('click', e => {
-  if (!audioEl.duration) return;
-  const rect = progressBar.getBoundingClientRect();
-  audioEl.currentTime = ((e.clientX - rect.left) / rect.width) * audioEl.duration;
-});
-
-// ============================================================
-// 3. CANVAS LAYERS & PORTRAIT ENGINE
+// 2. CANVAS LAYERS & PORTRAIT ENGINE
 // ============================================================
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d');
@@ -649,8 +244,7 @@ function buildPortraitLayers() {
 
   if (!img.complete || img.naturalWidth === 0) return;
 
-  const maxW = vw > 900 ? vw * 0.44 : vw * 0.94;
-  const scale = Math.min(maxW / img.naturalWidth, (vh * 0.92) / img.naturalHeight);
+  const scale = Math.min((vw * 0.92) / img.naturalWidth, (vh * 0.92) / img.naturalHeight);
   const w = Math.floor(img.naturalWidth * scale);
   const h = Math.floor(img.naturalHeight * scale);
   imgRect = { x: Math.floor((vw - w) / 2), y: Math.floor((vh - h) / 2), w, h };
@@ -847,7 +441,6 @@ function identifyFeatureAt(nx, ny) {
 
 function triggerZoom(feature) {
   isZoomed = true;
-  document.body.classList.add('zoomed');
   targetCam = { x: feature.x, y: feature.y, zoom: feature.zoom || 2.6 };
   quoteTitle.textContent = feature.title;
   quoteSub.textContent = `"${feature.quote}"`;
@@ -858,7 +451,6 @@ function triggerZoom(feature) {
 
 function resetZoom() {
   isZoomed = false;
-  document.body.classList.remove('zoomed');
   targetCam = { x: 0.5, y: 0.5, zoom: 1 };
   quoteOverlay.classList.remove('visible');
   canvas.style.cursor = 'crosshair';
@@ -985,8 +577,6 @@ img.onerror = () => {
   statusPill.textContent = 'Missing her.jpg';
   requestAnimationFrame(render);
 };
-
-initPlaylist();
 </script>
 </body>
 </html>
