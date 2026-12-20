@@ -72,7 +72,6 @@
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
   }
 
-  /* Embedded YouTube player (kept >= 200x200 per YouTube rules) */
   .yt-frame-wrap {
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -88,9 +87,7 @@
     border: 0;
   }
 
-  .track-meta {
-    margin-top: 10px;
-  }
+  .track-meta { margin-top: 10px; }
   .track-title {
     font-size: 13px;
     font-weight: 600;
@@ -158,7 +155,6 @@
     box-shadow: 0 4px 16px rgba(255, 110, 145, 0.45);
   }
 
-  /* Search / Paste Link bar below the player */
   .search-card { padding: 10px 12px; }
   .search-row { display: flex; gap: 6px; }
   .search-input {
@@ -348,8 +344,8 @@
     </div>
 
     <div class="track-meta">
-      <div class="track-title" id="trackTitle">Your YouTube Playlist</div>
-      <div class="track-artist" id="trackArtist">Press play to begin</div>
+      <div class="track-title" id="trackTitle">ishq whisq</div>
+      <div class="track-artist" id="trackArtist">Loading playlist…</div>
     </div>
 
     <div class="progress-wrap">
@@ -401,16 +397,11 @@
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm/../vision_bundle.mjs";
 
 // ============================================================
-// 1. CONFIGURATION — PLUG IN YOUR YOUTUBE PLAYLIST ID
+// 1. CONFIGURATION
 // ============================================================
 const PHOTO_SRC = './her.jpg';
-
-// Paste the playlist ID from your YouTube playlist URL (?list=PLxxxxxxx)
-const YOUTUBE_PLAYLIST_ID = 'PLFFlbcTMpDjA'; // replace with yours!
-
-// Optional: paste a free YouTube Data API v3 key to enable keyword search.
-// Even if left empty, pasting ANY YouTube video or playlist URL plays instantly!
-const YOUTUBE_API_KEY = '';
+const YOUTUBE_PLAYLIST_ID = 'PLFFlbcTMpDjA';
+const YOUTUBE_API_KEY = ''; // Optional: add YouTube Data API v3 key for keyword search
 
 const SPOTLIGHT_RADIUS = 135;
 const TRAIL_MAX = 14;
@@ -543,7 +534,8 @@ async function loadLyricsForTitle(rawTitle, rawAuthor) {
   }
 }
 
-window.onYouTubeIframeAPIReady = () => {
+function initYouTubePlayer() {
+  if (ytPlayer) return;
   ytPlayer = new YT.Player('ytPlayer', {
     height: '180',
     width: '320',
@@ -552,9 +544,20 @@ window.onYouTubeIframeAPIReady = () => {
       list: YOUTUBE_PLAYLIST_ID,
       playsinline: 1,
       rel: 0,
-      modestbranding: 1
+      modestbranding: 1,
+      origin: window.location.origin
     },
     events: {
+      onReady: () => {
+        trackArtist.textContent = 'Ready — press play';
+      },
+      onError: e => {
+        trackTitle.textContent = `YouTube error (${e.data})`;
+        trackArtist.textContent =
+          e.data === 101 || e.data === 150
+            ? 'This video disables embedding — skip to next'
+            : 'Check playlist ID or Shields';
+      },
       onStateChange: e => {
         if (e.data === YT.PlayerState.PLAYING) {
           playBtn.textContent = '⏸';
@@ -571,7 +574,14 @@ window.onYouTubeIframeAPIReady = () => {
       }
     }
   });
-};
+}
+
+// Handles race condition if YouTube API loads before this module script
+if (window.YT && window.YT.Player) {
+  initYouTubePlayer();
+} else {
+  window.onYouTubeIframeAPIReady = initYouTubePlayer;
+}
 
 setInterval(() => {
   if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
@@ -611,12 +621,10 @@ progressBar.addEventListener('click', e => {
   ytPlayer.seekTo(((e.clientX - rect.left) / rect.width) * ytPlayer.getDuration(), true);
 });
 
-// Search by keyword (if API key provided) OR instant paste of any YouTube video/playlist link
 async function runSearch() {
   const input = searchInput.value.trim();
   if (!input || !ytPlayer) return;
 
-  // 1. Check for YouTube playlist link
   const listMatch = input.match(/[?&]list=([a-zA-Z0-9_-]+)/);
   if (listMatch) {
     ytPlayer.loadPlaylist({ list: listMatch[1], listType: 'playlist' });
@@ -625,7 +633,6 @@ async function runSearch() {
     return;
   }
 
-  // 2. Check for direct YouTube video link or 11-char ID
   const vidMatch = input.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/) || (/^[a-zA-Z0-9_-]{11}$/.test(input) ? [null, input] : null);
   if (vidMatch) {
     ytPlayer.loadVideoById(vidMatch[1]);
@@ -634,7 +641,6 @@ async function runSearch() {
     return;
   }
 
-  // 3. Keyword search via YouTube Data API v3 (100 free calls/day)
   if (!YOUTUBE_API_KEY) {
     searchResults.innerHTML = `<div class="pl-item">Add YOUTUBE_API_KEY for search, or paste any YouTube link!</div>`;
     searchResults.classList.add('open');
